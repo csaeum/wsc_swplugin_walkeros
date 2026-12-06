@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * This file is part of WSC Shopware WalkerOS Plugin.
+ * This file is part of wsc_swplugin_walkeros.
  *
  * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
  *
@@ -14,7 +14,9 @@ declare(strict_types=1);
 namespace WSC\WSCPluginSWWalkerOS\Server;
 
 use Psr\Log\LoggerInterface;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
+use Shopware\Core\Checkout\Order\OrderCollection;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
@@ -31,8 +33,8 @@ use WSC\WSCPluginSWWalkerOS\Service\TaggingSettings;
 final class SendOrderCompleteHandler
 {
     /**
-     * @param EntityRepository<\Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection> $transactionRepository
-     * @param EntityRepository<\Shopware\Core\Checkout\Order\OrderCollection> $orderRepository
+     * @param EntityRepository<OrderTransactionCollection> $transactionRepository
+     * @param EntityRepository<OrderCollection> $orderRepository
      */
     public function __construct(
         private readonly EntityRepository $transactionRepository,
@@ -56,7 +58,7 @@ final class SendOrderCompleteHandler
         $context = Context::createCLIContext();
         $criteria = new Criteria([$message->orderTransactionId]);
         $criteria->addAssociations(['stateMachineState', 'order.lineItems', 'order.currency', 'order.language.locale']);
-        $transaction = $this->transactionRepository->search($criteria, $context)->first();
+        $transaction = $this->transactionRepository->search($criteria, $context)->getEntities()->first();
         $order = $transaction?->getOrder();
         if (null === $transaction || null === $order || OrderTransactionStates::STATE_PAID !== $transaction->getStateMachineState()?->getTechnicalName()) {
             return;

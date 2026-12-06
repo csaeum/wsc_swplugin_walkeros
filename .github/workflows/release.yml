@@ -1,4 +1,4 @@
-# release.yml - WSC Shopware WalkerOS Plugin - START
+# release.yml - wsc_swplugin_walkeros - START
 name: Release-Checks
 
 # Second check stage: runs on GitHub only for release tags (vYYYY-MM-X) to save
@@ -6,7 +6,7 @@ name: Release-Checks
 
 "on":
   push:
-    tags: ["v*"]
+    tags: ['v[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9]*']
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       # PHP is not supported by CodeQL and is covered by the Forgejo stage.
-      # The workflow files and the storefront scripts (src/Resources/public/walkeros-consent.js, walkeros-cart.js) are analysed.
+      # The workflow files and the administration JavaScript are analysed.
       - name: Initialize CodeQL
         uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370  # v4.39.1
         with:
@@ -34,4 +34,4 @@ jobs:
 
       - name: Analyze
         uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370  # v4.39.1
-# release.yml - WSC Shopware WalkerOS Plugin - END
+# release.yml - wsc_swplugin_walkeros - END

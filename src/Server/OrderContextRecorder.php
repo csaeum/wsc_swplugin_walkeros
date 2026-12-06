@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * This file is part of WSC Shopware WalkerOS Plugin.
+ * This file is part of wsc_swplugin_walkeros.
  *
  * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
  *
@@ -15,6 +15,8 @@ namespace WSC\WSCPluginSWWalkerOS\Server;
 
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Cart\Event\CheckoutOrderPlacedEvent;
+use Shopware\Core\Framework\DataAbstractionLayer\Entity;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityCollection;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -28,7 +30,7 @@ use WSC\WSCPluginSWWalkerOS\Service\TaggingSettings;
 final class OrderContextRecorder implements EventSubscriberInterface
 {
     /**
-     * @param EntityRepository<\Shopware\Core\Checkout\Order\OrderCollection> $orderRepository
+     * @param EntityRepository<EntityCollection<Entity>> $orderRepository
      */
     public function __construct(
         private readonly TaggingSettings $settings,

@@ -1,4 +1,4 @@
-# dependabot.yml - WSC Shopware WalkerOS Plugin - START
+# dependabot.yml - wsc_swplugin_walkeros - START
 # The Forgejo push mirror deletes branches that only exist on GitHub, including
 # Dependabot's. Its pull requests are therefore hints only - apply updates on Forgejo.
 # The reliable channel are the Dependabot alerts (enable once in the repo settings).
@@ -17,4 +17,4 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-# dependabot.yml - WSC Shopware WalkerOS Plugin - END
+# dependabot.yml - wsc_swplugin_walkeros - END

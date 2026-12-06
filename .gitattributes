@@ -1,22 +1,10 @@
-# Steuert den Inhalt des Release-Pakets. Paket: composer.json, LICENSE, README.md, src/
-
-/tests/                 export-ignore
-/docs/                  export-ignore
-/.forgejo/              export-ignore
-/.github/               export-ignore
-/.idea/                 export-ignore
-
-# Projekt-Arbeitsdokumentation
-/AGENTS.md              export-ignore
-/CLAUDE.md              export-ignore
-/Projekt.md             export-ignore
-/STATUS.md              export-ignore
-/CICD-Actions.md        export-ignore
-
-# Werkzeugkonfiguration
-/.gitignore             export-ignore
-/.gitattributes         export-ignore
-/.php-cs-fixer.dist.php export-ignore
-/phpstan.neon           export-ignore
-/phpunit.xml            export-ignore
-/composer.lock          export-ignore
+# Controls the content of the release package (git archive). Positive list: everything is
+# left out except what a Shopware plugin needs at runtime. New development files therefore
+# never end up in the ZIP by accident. Checked again by .forgejo/scripts/check-package.sh.
+* export-ignore
+/composer.json -export-ignore
+/LICENSE -export-ignore
+/README.md -export-ignore
+/CHANGELOG*.md -export-ignore
+/src -export-ignore
+/src/** -export-ignore

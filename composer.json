@@ -23,8 +23,8 @@
     "extra": {
         "installer-name": "wsc_swplugin_walkeros",
         "description": {
-            "de-DE": "Zeichnet die Shopware-Storefront mit walkerOS-Attributen (data-elb) aus und lädt walker.js erst nach Einwilligung über window.wscConsent (Plugin WSC | CookieConsent v3). Standardmäßig aus, pro Verkaufskanal schaltbar.",
-            "en-GB": "Marks up the Shopware storefront with walkerOS attributes (data-elb) and loads walker.js only after consent via window.wscConsent (plugin WSC | CookieConsent v3). Off by default, switchable per sales channel."
+            "de-DE": "Zeichnet die Storefront mit walkerOS-Attributen (data-elb) aus und lädt walker.js erst nach Einwilligung über window.wscConsent. Standardmäßig aus, pro Verkaufskanal schaltbar.",
+            "en-GB": "Marks up the storefront with walkerOS attributes (data-elb) and loads walker.js only after consent via window.wscConsent. Off by default, switchable per sales channel."
         },
         "label": {
             "de-DE": "WSC | WalkerOS",
