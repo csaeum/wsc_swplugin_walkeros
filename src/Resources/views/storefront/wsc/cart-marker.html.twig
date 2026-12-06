@@ -1,0 +1,31 @@
+{#
+    WSC WalkerOS - Warenkorbdaten fuer cart view und cart checkout (walkeros-cart.js). Erwartet "cart" (Warenkorb).
+    Leerer Warenkorb: kein Event. Summe = Positionen ohne Versand, so wie in der Zusammenfassung ("Zwischensumme").
+    "view" und "checkout" sagen dem Skript, welche Ereignisse eingeschaltet sind.
+#}
+{% set wscView = wsc_elb_event('cart_view') %}
+{% set wscCheckout = wsc_elb_event('checkout_begin') %}
+{% if cart and cart.lineItems|length > 0 and (wscView or wscCheckout) %}
+    {% set wscItems = [] %}
+    {% for item in cart.lineItems %}
+        {% if item.type == 'product' %}
+            {# variant = code of the variant (its product number), only for a product with options #}
+            {% set wscVariant = (item.payload.options ?? [])|length > 0 ? item.payload.productNumber : '' %}
+            {% set wscItems = wscItems|merge([{
+                id: item.payload.productNumber,
+                name: item.label,
+                price: item.price.unitPrice,
+                quantity: item.quantity,
+                currency: context.currency.isoCode,
+                variant: wscVariant ?: null
+            }]) %}
+        {% endif %}
+    {% endfor %}
+    <div hidden data-wsc-elb-cart="{{ {
+        value: cart.price.positionPrice,
+        currency: context.currency.isoCode,
+        items: wscItems,
+        view: wscView,
+        checkout: wscCheckout
+    }|json_encode }}"></div>
+{% endif %}

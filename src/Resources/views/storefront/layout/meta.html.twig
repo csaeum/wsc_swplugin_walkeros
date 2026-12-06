@@ -1,0 +1,27 @@
+{% sw_extends '@Storefront/storefront/layout/meta.html.twig' %}
+
+{#
+    WSC WalkerOS - Loader fuer walker.js. Kein Inline-JS: das Skript ist eine externe Datei, die Adresse
+    steht in einem data-Attribut (CSP ohne unsafe-inline). "defer" reicht: das Skript laeuft erst nach dem
+    Parsen, also nach wsc-consent-api.js des Cookie-Plugins, egal in welcher Reihenfolge die Plugins laden.
+    Ist das Tagging fuer den Verkaufskanal aus oder die Adresse leer/ungueltig, kommt nichts ins HTML.
+#}
+{% block layout_head_javascript_tracking %}
+    {{ parent() }}
+
+    {% set wscWalkerUrl = wsc_elb_walker_url() %}
+    {% if wscWalkerUrl %}
+        <script defer src="{{ asset('bundles/wscpluginswwalkeros/walkeros-consent.js') }}" data-walker="{{ wscWalkerUrl }}"></script>
+        <script defer src="{{ asset('bundles/wscpluginswwalkeros/walkeros-cart.js') }}"></script>
+        {% set wscContentEvents = wsc_elb_content_events() %}
+        {% if wscContentEvents %}
+            <script defer src="{{ asset('bundles/wscpluginswwalkeros/walkeros-content.js') }}" data-events="{{ wscContentEvents }}"></script>
+        {% endif %}
+        {% if wsc_elb_event('user_data') %}
+            <script defer src="{{ asset('bundles/wscpluginswwalkeros/walkeros-userdata.js') }}"></script>
+        {% endif %}
+        {% if wsc_elb_event('video') %}
+            <script defer src="{{ asset('bundles/wscpluginswwalkeros/walkeros-video.js') }}"></script>
+        {% endif %}
+    {% endif %}
+{% endblock %}

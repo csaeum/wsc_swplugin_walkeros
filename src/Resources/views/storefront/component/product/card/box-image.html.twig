@@ -1,0 +1,29 @@
+{% sw_extends '@Storefront/storefront/component/product/card/box-image.html.twig' %}
+
+{#
+    WSC WalkerOS - product click. Umschliessender Container, weil die Karte selbst kein Block-Attribut bietet.
+    Der Container traegt nur Daten; walkeros-cart.js sendet das Ereignis beim Klick auf einen Link der Karte
+    (nicht beim Klick auf Warenkorb- oder Merkzettel-Knopf).
+    Ist das Ereignis aus, bleibt das HTML unveraendert. "loop" ist die Schleife der Liste (Position ab 1).
+#}
+{% block component_product_box %}
+    {% if product and (wsc_elb_event('product_click') or wsc_elb_event('product_impression')) %}
+        {% set wscVariant = '' %}
+        {% for option in product.variation %}
+            {% set wscVariant = wscVariant ~ (wscVariant ? ' / ' : '') ~ option.option %}
+        {% endfor %}
+        <div class="h-100" data-wsc-elb-events="{{ (wsc_elb_event('product_click') ? 'click ' : '') ~ (wsc_elb_event('product_impression') ? 'impression' : '') }}" data-wsc-elb-click="{{ {
+            id: product.productNumber,
+            name: product.translated.name,
+            price: product.calculatedPrice.unitPrice,
+            currency: context.currency.isoCode,
+            brand: product.manufacturer.translated.name,
+            variant: wscVariant ?: null,
+            position: loop.index ?? null
+        }|json_encode }}">
+            {{ parent() }}
+        </div>
+    {% else %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}

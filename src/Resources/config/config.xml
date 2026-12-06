@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+
+    <card>
+        <title lang="de-DE">Allgemein</title>
+        <title lang="en-GB">General</title>
+
+        <input-field type="bool">
+            <name>taggingEnabled</name>
+            <label lang="de-DE">walkerOS-Tagging aktivieren</label>
+            <label lang="en-GB">Enable walkerOS tagging</label>
+            <defaultValue>false</defaultValue>
+            <helpText lang="de-DE">Standardmäßig aus. Ist der Schalter aus, gibt das Plugin keine einzige data-elb-Angabe und kein Skript aus, das HTML ist identisch mit dem ohne Plugin. Pro Verkaufskanal überschreibbar. Die Einwilligung holt das Plugin „WSC | CookieConsent v3“ ein.</helpText>
+            <helpText lang="en-GB">Off by default. When off, the plugin outputs no data-elb attribute and no script; the HTML is identical to the HTML without the plugin. Can be overridden per sales channel. Consent is handled by the plugin "WSC | CookieConsent v3".</helpText>
+        </input-field>
+
+        <input-field type="text">
+            <name>walkerUrl</name>
+            <label lang="de-DE">Adresse von walker.js</label>
+            <label lang="en-GB">walker.js URL</label>
+            <placeholder lang="de-DE">https://collect.example.com/walker.js</placeholder>
+            <placeholder lang="en-GB">https://collect.example.com/walker.js</placeholder>
+            <helpText lang="de-DE">Absolute http(s)-Adresse oder absoluter Pfad. Das Skript wird erst nach Einwilligung (Analyse oder Marketing) geladen. Leer oder ungültig: es wird nichts geladen.</helpText>
+            <helpText lang="en-GB">Absolute http(s) URL or absolute path. The script is only loaded after consent (analytics or marketing). Empty or invalid: nothing is loaded.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title lang="de-DE">Ereignisse</title>
+        <title lang="en-GB">Events</title>
+
+        <input-field type="bool">
+            <name>eventProductView</name>
+            <label lang="de-DE">Produktseite (product view)</label>
+            <label lang="en-GB">Product page (product view)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventListView</name>
+            <label lang="de-DE">Kategorieseite (list view)</label>
+            <label lang="en-GB">Category page (list view)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventProductImpression</name>
+            <label lang="de-DE">Produkt in Listen sichtbar (product impression)</label>
+            <label lang="en-GB">Product visible in lists (product impression)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventProductClick</name>
+            <label lang="de-DE">Klick auf Produkt in Listen (product click)</label>
+            <label lang="en-GB">Click on product in lists (product click)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventSearch</name>
+            <label lang="de-DE">Suchergebnisseite (search view)</label>
+            <label lang="en-GB">Search results page (search view)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Sendet den Suchbegriff und die Trefferzahl. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Sends the search term and hit count. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventCartAdd</name>
+            <label lang="de-DE">In den Warenkorb (product add)</label>
+            <label lang="en-GB">Add to cart (product add)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventCartRemove</name>
+            <label lang="de-DE">Aus dem Warenkorb entfernt (product remove)</label>
+            <label lang="en-GB">Removed from cart (product remove)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventCartView</name>
+            <label lang="de-DE">Warenkorb angesehen (cart view)</label>
+            <label lang="en-GB">Cart viewed (cart view)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventCheckoutBegin</name>
+            <label lang="de-DE">Zur Kasse geklickt (cart checkout)</label>
+            <label lang="en-GB">Proceed to checkout clicked (cart checkout)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventOrderStart</name>
+            <label lang="de-DE">Bestellung begonnen (order start)</label>
+            <label lang="en-GB">Order started (order start)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventCheckoutStep</name>
+            <label lang="de-DE">Versand-/Zahlart gewählt (checkout step)</label>
+            <label lang="en-GB">Shipping/payment method chosen (checkout step)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventOrderComplete</name>
+            <label lang="de-DE">Bestellung abgeschlossen (order complete)</label>
+            <label lang="en-GB">Order completed (order complete)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventLogin</name>
+            <label lang="de-DE">Anmeldung (user login)</label>
+            <label lang="en-GB">Login (user login)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventSignUp</name>
+            <label lang="de-DE">Registrierung (user signup)</label>
+            <label lang="en-GB">Registration (user signup)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventWishlist</name>
+            <label lang="de-DE">Merkliste (product wishlist_add / wishlist_remove)</label>
+            <label lang="en-GB">Wishlist (product wishlist_add / wishlist_remove)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventOrderCompleteServer</name>
+            <label lang="de-DE">Bestellung abgeschlossen, serverseitig (order complete)</label>
+            <label lang="en-GB">Order completed, server side (order complete)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Sendet bei Zahlungsstatus „bezahlt“ über die Message Queue, nur mit gespeicherter Einwilligung. Braucht WSC_WALKEROS_COLLECTOR_URL und WSC_WALKEROS_PURCHASE_TOKEN in der Umgebung (.env.local).</helpText>
+            <helpText lang="en-GB">Sends when the payment status is "paid" through the message queue, only with stored consent. Needs WSC_WALKEROS_COLLECTOR_URL and WSC_WALKEROS_PURCHASE_TOKEN in the environment (.env.local).</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>serverMeta</name>
+            <label lang="de-DE">Serverweg: Meta Conversions API</label>
+            <label lang="en-GB">Server path: Meta Conversions API</label>
+            <defaultValue>false</defaultValue>
+            <helpText lang="de-DE">Nur mit Marketing-Einwilligung. Sendet IP-Adresse und Browser-String für den Abgleich mit.</helpText>
+            <helpText lang="en-GB">Only with marketing consent. Also sends IP address and browser string for matching.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>serverPinterest</name>
+            <label lang="de-DE">Serverweg: Pinterest Conversions API</label>
+            <label lang="en-GB">Server path: Pinterest Conversions API</label>
+            <defaultValue>false</defaultValue>
+            <helpText lang="de-DE">Nur mit Marketing-Einwilligung. Sendet IP-Adresse und Browser-String für den Abgleich mit.</helpText>
+            <helpText lang="en-GB">Only with marketing consent. Also sends IP address and browser string for matching.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title lang="de-DE">Inhalts-Ereignisse</title>
+        <title lang="en-GB">Content events</title>
+
+        <input-field type="bool">
+            <name>eventFileDownload</name>
+            <label lang="de-DE">Datei-Download (file download)</label>
+            <label lang="en-GB">File download (file download)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Klick auf einen Link zu einer Datei (PDF, ZIP, Office …). Gesendet werden Dateiname und Typ. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Click on a link to a file (PDF, ZIP, Office …). Sends file name and type. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventLinkOutbound</name>
+            <label lang="de-DE">Externer Link (link outbound)</label>
+            <label lang="en-GB">Outbound link (link outbound)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Klick auf einen Link zu einer fremden Domain. Gesendet wird nur der Host, ohne Pfad und Query. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Click on a link to another domain. Only the host is sent, without path and query. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventContactClick</name>
+            <label lang="de-DE">Kontakt-Klick (contact click)</label>
+            <label lang="en-GB">Contact click (contact click)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Klick auf mailto: oder tel:. Gesendet wird nur die Art (mail/tel), nie die Adresse oder Nummer. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Click on mailto: or tel:. Only the kind (mail/tel) is sent, never the address or number. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventAccordionToggle</name>
+            <label lang="de-DE">Auf-/Zuklappen (accordion toggle)</label>
+            <label lang="en-GB">Accordion toggle (accordion toggle)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Klick auf ein aufklappbares Element (details/summary, Bootstrap-Collapse). Gesendet wird die Beschriftung. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Click on a collapsible element (details/summary, Bootstrap collapse). Sends the label. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventPageScroll</name>
+            <label lang="de-DE">Scrolltiefe (page scroll)</label>
+            <label lang="en-GB">Scroll depth (page scroll)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Sendet einmal je Seite bei 25, 50, 75 und 100 Prozent. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Sends once per page at 25, 50, 75 and 100 percent. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventEngagement</name>
+            <label lang="de-DE">Verweildauer (page engaged)</label>
+            <label lang="en-GB">Engagement (page engaged)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Sendet nach 15, 30 und 60 Sekunden, solange der Tab sichtbar ist. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Sends after 15, 30 and 60 seconds while the tab is visible. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventVideo</name>
+            <label lang="de-DE">Video (video start/progress/complete)</label>
+            <label lang="en-GB">Video (video start/progress/complete)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">YouTube, Vimeo und eigene Videodateien: Start, 25/50/75 Prozent, Ende. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">YouTube, Vimeo and own video files: start, 25/50/75 percent, end. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventFormSubmit</name>
+            <label lang="de-DE">Formular gesendet (form submit)</label>
+            <label lang="en-GB">Form submitted (form submit)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Kontaktformular erfolgreich gesendet. Es werden keine Feldinhalte gesendet. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Contact form sent successfully. No field contents are sent. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventNewsletterSignup</name>
+            <label lang="de-DE">Newsletter-Anmeldung (newsletter signup)</label>
+            <label lang="en-GB">Newsletter signup (newsletter signup)</label>
+            <defaultValue>true</defaultValue>
+            <helpText lang="de-DE">Newsletter-Formular erfolgreich gesendet. Es werden keine Feldinhalte gesendet. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Newsletter form sent successfully. No field contents are sent. Only effective when tagging is enabled.</helpText>
+        </input-field>
+
+        <input-field type="bool">
+            <name>eventUserData</name>
+            <label lang="de-DE">Gehashte Formulardaten (user data)</label>
+            <label lang="en-GB">Hashed form data (user data)</label>
+            <defaultValue>false</defaultValue>
+            <helpText lang="de-DE">Enhanced Conversions für Google: E-Mail und Telefonnummer aus Formularen als SHA-256-Hash, nur mit Marketing-Einwilligung, nie im Klartext. Der Hash ist pseudonymisiert, nicht anonym: Rechtsgrundlage und Datenschutzerklärung prüfen. Standard: aus. Nur wirksam, wenn das Tagging aktiv ist.</helpText>
+            <helpText lang="en-GB">Enhanced conversions for Google: e-mail and phone number from forms as SHA-256 hash, only with marketing consent, never in plain text. The hash is pseudonymised, not anonymous: check legal basis and privacy policy. Default: off. Only effective when tagging is enabled.</helpText>
+        </input-field>
+    </card>
+
+</config>

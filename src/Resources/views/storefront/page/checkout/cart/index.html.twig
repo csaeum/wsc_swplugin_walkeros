@@ -1,0 +1,6 @@
+{% sw_extends '@Storefront/storefront/page/checkout/cart/index.html.twig' %}
+
+{% block page_checkout_cart_hidden_line_items_information %}
+    {{ parent() }}
+    {% sw_include '@WSCPluginSWWalkerOS/storefront/wsc/cart-marker.html.twig' with { cart: page.cart } %}
+{% endblock %}

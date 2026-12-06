@@ -1,0 +1,79 @@
+{#
+    WSC WalkerOS - Bestelldaten fuer order start, checkout step und order complete (walkeros-cart.js).
+    Erwartet "kind" (start|complete) und je nach Art "cart" (Bestaetigungsseite) oder "order" (Danke-Seite).
+    Keine personenbezogenen Daten: keine Adresse, E-Mail, Kundennummer; Gutschein nur als Code.
+    Beträge wie angezeigt (siehe price_basis in den Globals).
+#}
+{% set wscCurrency = context.currency.isoCode %}
+{% set wscItems = [] %}
+{% set wscCoupon = null %}
+{% if kind == 'complete' %}
+    {% set wscSource = order %}
+    {% set wscTotal = order.amountTotal %}
+    {% set wscShipping = order.shippingCosts.totalPrice %}
+    {% set wscTax = 0 %}
+    {% for tax in order.price.calculatedTaxes %}
+        {% set wscTax = wscTax + tax.tax %}
+    {% endfor %}
+{% else %}
+    {% set wscSource = cart %}
+    {% set wscTotal = cart.price.totalPrice %}
+    {% set wscShipping = cart.shippingCosts.totalPrice %}
+    {% set wscTax = null %}
+{% endif %}
+{% for item in wscSource.lineItems %}
+    {% if item.type == 'product' %}
+        {# variant = code of the variant (its product number), only for a product with options #}
+        {% set wscVariant = (item.payload.options ?? [])|length > 0 ? item.payload.productNumber : '' %}
+        {% set wscItems = wscItems|merge([{
+            id: item.payload.productNumber,
+            name: item.label,
+            price: item.unitPrice ?? item.price.unitPrice,
+            quantity: item.quantity,
+            currency: wscCurrency,
+            variant: wscVariant ?: null
+        }]) %}
+    {% elseif item.type == 'promotion' and wscCoupon is null %}
+        {% set wscCoupon = item.payload.code ?? null %}
+    {% endif %}
+{% endfor %}
+{% if kind == 'complete' and wsc_elb_event('order_complete') %}
+    <div hidden data-wsc-elb-order="{{ {
+        event: 'complete',
+        data: {
+            id: order.orderNumber,
+            value: wscTotal,
+            tax: wscTax,
+            shipping: wscShipping,
+            currency: wscCurrency,
+            coupon: wscCoupon
+        },
+        items: wscItems
+    }|json_encode }}"></div>
+{% elseif kind == 'start' and wscItems|length > 0 %}
+    {% set wscStart = wsc_elb_event('order_start') %}
+    {% set wscStep = wsc_elb_event('checkout_step') %}
+    {% if wscStart or wscStep %}
+        {% set wscPayments = {} %}
+        {% for payment in page.paymentMethods %}
+            {% set wscPayments = wscPayments|merge({ (payment.id): payment.technicalName ?: payment.translated.name }) %}
+        {% endfor %}
+        {% set wscShippings = {} %}
+        {% for shipping in page.shippingMethods %}
+            {% set wscShippings = wscShippings|merge({ (shipping.id): shipping.technicalName ?: shipping.translated.name }) %}
+        {% endfor %}
+        <div hidden data-wsc-elb-order="{{ {
+            event: 'start',
+            start: wscStart,
+            step: wscStep,
+            data: {
+                value: wscTotal,
+                shipping: wscShipping,
+                currency: wscCurrency
+            },
+            items: wscItems,
+            payment: wscPayments,
+            shipping: wscShippings
+        }|json_encode }}"></div>
+    {% endif %}
+{% endif %}

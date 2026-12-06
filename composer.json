@@ -1,0 +1,49 @@
+{
+    "name": "wsc/wsc-plugin-sw-walkeros",
+    "description": "WSC | WalkerOS: marks up the Shopware storefront with walkerOS data-elb attributes and loads walker.js after consent",
+    "version": "2026.12.1",
+    "type": "shopware-platform-plugin",
+    "license": "AGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Christian Säum",
+            "email": "Christian.Saeum@Web-SEO-Consulting.eu"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "WSC\\WSCPluginSWWalkerOS\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WSC\\WSCPluginSWWalkerOS\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "installer-name": "wsc_swplugin_walkeros",
+        "description": {
+            "de-DE": "Zeichnet die Shopware-Storefront mit walkerOS-Attributen (data-elb) aus und lädt walker.js erst nach Einwilligung über window.wscConsent (Plugin WSC | CookieConsent v3). Standardmäßig aus, pro Verkaufskanal schaltbar.",
+            "en-GB": "Marks up the Shopware storefront with walkerOS attributes (data-elb) and loads walker.js only after consent via window.wscConsent (plugin WSC | CookieConsent v3). Off by default, switchable per sales channel."
+        },
+        "label": {
+            "de-DE": "WSC | WalkerOS",
+            "en-GB": "WSC | WalkerOS"
+        },
+        "shopware-plugin-class": "WSC\\WSCPluginSWWalkerOS\\WSCPluginSWWalkerOS",
+        "supportLink": {
+            "de-DE": "https://www.Web-SEO-Consulting.eu/support",
+            "en-GB": "https://www.Web-SEO-Consulting.eu/support",
+            "fr-FR": "https://www.Web-SEO-Consulting.eu/support"
+        },
+        "manufacturerLink": {
+            "de-DE": "https://www.Web-SEO-Consulting.eu",
+            "en-GB": "https://www.Web-SEO-Consulting.eu",
+            "fr-FR": "https://www.Web-SEO-Consulting.eu"
+        }
+    },
+    "require": {
+        "php": ">=8.3",
+        "shopware/core": "~6.7.0"
+    }
+}

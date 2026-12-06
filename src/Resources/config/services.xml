@@ -1,0 +1,91 @@
+<?xml version="1.0" ?>
+
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+
+    <parameters>
+        <parameter key="env(WSC_WALKEROS_COLLECTOR_URL)"></parameter>
+        <parameter key="env(WSC_WALKEROS_PURCHASE_TOKEN)"></parameter>
+    </parameters>
+
+    <services>
+        <service id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings">
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Tagging\AttributeBuilder"/>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Twig\WalkerOSExtension">
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings"/>
+            <argument type="service" id="request_stack"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Tagging\AttributeBuilder"/>
+            <argument type="service" id="logger"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Account\PendingAccountEvents"/>
+            <tag name="twig.extension"/>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Account\PendingAccountEvents">
+            <argument type="service" id="request_stack"/>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Account\AccountSubscriber">
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Account\PendingAccountEvents"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <!-- Serverweg (#6): order complete bei "bezahlt" -->
+        <service id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfig">
+            <argument>%env(WSC_WALKEROS_COLLECTOR_URL)%</argument>
+            <argument>%env(WSC_WALKEROS_PURCHASE_TOKEN)%</argument>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Server\ConsentSource">
+            <argument type="service" id="WSC\WSCPluginSWCookieOrestBida\Service\Consent\ConsentReader" on-invalid="null"/>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Server\ServerEventBuilder"/>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Server\OrderContextRecorder">
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfig"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\ConsentSource"/>
+            <argument type="service" id="request_stack"/>
+            <argument type="service" id="order.repository"/>
+            <argument type="service" id="logger"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Server\PaidSubscriber">
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfig"/>
+            <argument type="service" id="messenger.default_bus"/>
+            <argument type="service" id="logger"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Server\SendOrderCompleteHandler">
+            <argument type="service" id="order_transaction.repository"/>
+            <argument type="service" id="order.repository"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfig"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\ServerEventBuilder"/>
+            <argument type="service" id="http_client"/>
+            <argument type="service" id="logger"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+
+        <!-- Datensparsamkeit: alte Bestell-Kontexte (nie bezahlt) löschen -->
+        <service id="WSC\WSCPluginSWWalkerOS\Server\CleanupOrderContextTask">
+            <tag name="shopware.scheduled.task"/>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Server\CleanupOrderContextTaskHandler">
+            <argument type="service" id="scheduled_task.repository"/>
+            <argument type="service" id="logger"/>
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument type="service" id="order.repository"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+    </services>
+</container>

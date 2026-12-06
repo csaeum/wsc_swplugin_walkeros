@@ -1,0 +1,55 @@
+{% sw_extends '@Storefront/storefront/base.html.twig' %}
+
+{#
+    WSC WalkerOS - seitenweite Angaben (data-elbglobals), die jedes Event mitbringt.
+    walker.js liest data-elbglobals von jedem Element der Seite; ein verstecktes Element am Body-Ende genuegt.
+    Keine personenbezogenen Daten: nur Verkaufskanal, Sprache, Waehrung, Seitentyp, Preisbasis.
+    Ist das Tagging fuer den Verkaufskanal aus, gibt wsc_elb_globals() nichts zurueck und es entsteht kein Element.
+#}
+{% block base_body_script %}
+    {{ parent() }}
+
+    {% set wscGlobals = wsc_elb_globals_value({
+        sales_channel: context.salesChannel.translated.name ?? context.salesChannel.name,
+        language: context.languageInfo.localeCode,
+        currency: context.currency.isoCode,
+        pagetype: wsc_elb_page_type(activeRoute),
+        price_basis: context.taxState
+    }) %}
+    {% if wscGlobals %}
+        <div hidden data-elbglobals="{{ wscGlobals }}"></div>
+    {% endif %}
+
+    {# user login / user signup: einmalig nach Anmeldung oder Registrierung #}
+    {{ wsc_elb_account() }}
+
+    {# product view: Produktseite, einmal beim Laden #}
+    {% if activeRoute == 'frontend.detail.page' and page.product is defined and wsc_elb_event('product_view') %}
+        {% set wscProduct = page.product %}
+        {# variant = code of the variant (its product number), only for a product with options #}
+        {% set wscVariant = (wscProduct.variation)|length > 0 ? wscProduct.productNumber : '' %}
+        <div hidden data-elb="product" data-elb-product="{{ wsc_elb_value({
+            id: wscProduct.productNumber,
+            name: wscProduct.translated.name,
+            price: wscProduct.calculatedPrice.unitPrice,
+            currency: context.currency.isoCode,
+            brand: wscProduct.manufacturer.translated.name,
+            variant: wscVariant ?: null
+        }) }}" data-elbaction="load:view"></div>
+    {% endif %}
+
+    {# list view: Kategorieseite, einmal beim Laden #}
+    {% if activeRoute == 'frontend.navigation.page' and wsc_elb_event('list_view') %}
+        <div hidden data-elb="list" data-elb-list="{{ wsc_elb_value({
+            name: page.category.translated.name
+        }) }}" data-elbaction="load:view"></div>
+    {% endif %}
+
+    {# search view: Suchergebnisseite mit Begriff und Trefferzahl #}
+    {% if activeRoute == 'frontend.search.page' and page.searchTerm and wsc_elb_event('search') %}
+        <div hidden data-elb="search" data-elb-search="{{ wsc_elb_value({
+            term: page.searchTerm,
+            hits: page.listing.total
+        }) }}" data-elbaction="load:view"></div>
+    {% endif %}
+{% endblock %}

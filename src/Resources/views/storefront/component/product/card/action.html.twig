@@ -1,0 +1,19 @@
+{% sw_extends '@Storefront/storefront/component/product/card/action.html.twig' %}
+
+{% block component_product_box_action_buy_redirect_input %}
+    {{ parent() }}
+    {% if product and wsc_elb_event('cart_add') %}
+        {% set wscVariant = '' %}
+        {% for option in product.variation %}
+            {% set wscVariant = wscVariant ~ (wscVariant ? ' / ' : '') ~ option.option %}
+        {% endfor %}
+        <input type="hidden" data-wsc-elb-event="add" data-wsc-elb-product="{{ {
+            id: product.productNumber,
+            name: product.translated.name,
+            price: product.calculatedPrice.unitPrice,
+            currency: context.currency.isoCode,
+            brand: product.manufacturer.translated.name,
+            variant: wscVariant ?: null
+        }|json_encode }}">
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% sw_extends '@Storefront/storefront/component/product/card/wishlist.html.twig' %}
+
+{#
+    WSC WalkerOS - product wishlist_add / wishlist_remove (walkeros-cart.js).
+    Der Marker traegt nur die Produktdaten; das Skript sendet das Ereignis beim Klick auf das Herz.
+    Ist das Ereignis aus oder fehlt das Produkt, bleibt das HTML unveraendert.
+#}
+{% block component_product_wishlist_button %}
+    {% if product is defined and product and wsc_elb_event('wishlist') %}
+        {% set wscVariant = '' %}
+        {% for option in product.variation %}
+            {% set wscVariant = wscVariant ~ (wscVariant ? ' / ' : '') ~ option.option %}
+        {% endfor %}
+        <span hidden data-wsc-elb-wishlist="{{ {
+            id: product.productNumber,
+            name: product.translated.name,
+            price: product.calculatedPrice.unitPrice,
+            currency: context.currency.isoCode,
+            brand: product.manufacturer.translated.name,
+            variant: wscVariant ?: null
+        }|json_encode }}"></span>
+    {% endif %}
+    {{ parent() }}
+{% endblock %}

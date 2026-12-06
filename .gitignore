@@ -1,0 +1,23 @@
+# Abhängigkeiten (Tools laufen isoliert in /tmp, siehe CICD-Actions.md)
+/vendor/
+/node_modules/
+/composer.lock
+
+# Frontend-Build: dist wird eingecheckt, node_modules nicht
+/src/Resources/app/storefront/node_modules/
+
+# PHPUnit / php-cs-fixer
+/.phpunit.cache/
+/.phpunit.result.cache
+/.php-cs-fixer.cache
+
+# Lokale Konfiguration (Collector-Token usw. nie ins Repo)
+/.env.local
+/.env.*.local
+
+# PHPStorm: .idea/ wird bewusst getrackt (Projektstandards), nur Module-Dateien ignorieren
+*.iml
+
+# Betriebssystem
+.DS_Store
+Thumbs.db

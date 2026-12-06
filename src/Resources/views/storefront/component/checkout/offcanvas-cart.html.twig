@@ -1,0 +1,6 @@
+{% sw_extends '@Storefront/storefront/component/checkout/offcanvas-cart.html.twig' %}
+
+{% block component_offcanvas_cart_items %}
+    {{ parent() }}
+    {% sw_include '@WSCPluginSWWalkerOS/storefront/wsc/cart-marker.html.twig' with { cart: page.cart } %}
+{% endblock %}

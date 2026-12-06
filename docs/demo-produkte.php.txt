@@ -1,0 +1,84 @@
+<?php
+// Einmal-Skript: legt Demo-Kategorien, Hersteller und Produkte im DDEV-Testshop an. Nicht Teil des Plugins.
+declare(strict_types=1);
+
+use Doctrine\DBAL\Connection;
+use Shopware\Core\Defaults;
+use Shopware\Core\Framework\Adapter\Kernel\KernelFactory;
+use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\Plugin\KernelPluginLoader\DbalKernelPluginLoader;
+use Shopware\Core\Framework\Uuid\Uuid;
+use Shopware\Core\Kernel;
+use Symfony\Component\Dotenv\Dotenv;
+
+chdir('/var/www/html');
+$classLoader = require '/var/www/html/vendor/autoload.php';
+(new Dotenv())->bootEnv('/var/www/html/.env');
+$kernel = KernelFactory::create(
+    environment: 'dev',
+    debug: false,
+    classLoader: $classLoader,
+    pluginLoader: new DbalKernelPluginLoader($classLoader, null, Kernel::getConnection()),
+);
+$kernel->boot();
+$c = $kernel->getContainer();
+/** @var Connection $db */
+$db = $c->get(Connection::class);
+$ctx = Context::createDefaultContext();
+
+$existing = (int) $db->fetchOne('SELECT COUNT(*) FROM product WHERE product_number LIKE "WSC-DEMO-%"');
+if ($existing > 0) {
+    echo "Demo-Produkte existieren schon ($existing), nichts zu tun.\n";
+    exit(0);
+}
+
+$hex = static fn (string $sql, array $p = []): string => (string) $db->fetchOne($sql, $p);
+$taxId = $hex('SELECT LOWER(HEX(id)) FROM tax WHERE tax_rate = 19 LIMIT 1');
+$salesChannelId = $hex('SELECT LOWER(HEX(id)) FROM sales_channel WHERE type_id = :t LIMIT 1', ['t' => hex2bin(Defaults::SALES_CHANNEL_TYPE_STOREFRONT)]);
+$navigationId = $hex('SELECT LOWER(HEX(navigation_category_id)) FROM sales_channel WHERE id = :id', ['id' => hex2bin($salesChannelId)]);
+$listingCmsId = $hex('SELECT LOWER(HEX(id)) FROM cms_page WHERE type = "product_list" ORDER BY created_at LIMIT 1');
+echo "tax=$taxId sc=$salesChannelId nav=$navigationId listingCms=$listingCmsId\n";
+
+$manufacturers = [Uuid::randomHex(), Uuid::randomHex(), Uuid::randomHex()];
+$c->get('product_manufacturer.repository')->create([
+    ['id' => $manufacturers[0], 'name' => 'Bergblick'],
+    ['id' => $manufacturers[1], 'name' => 'Nordlicht'],
+    ['id' => $manufacturers[2], 'name' => 'Muster & Söhne'],
+], $ctx);
+
+$categories = [Uuid::randomHex(), Uuid::randomHex(), Uuid::randomHex()];
+$names = ['Demo Kleidung', 'Demo Zubehör', 'Demo Geschenke'];
+$c->get('category.repository')->create(array_map(static fn (string $id, string $name) => [
+    'id' => $id,
+    'parentId' => $navigationId,
+    'name' => $name,
+    'type' => 'page',
+    'active' => true,
+    'visible' => true,
+    'displayNestedProducts' => true,
+    'cmsPageId' => $listingCmsId,
+], $categories, $names), $ctx);
+
+// Namen mit Zeichen, die in walkerOS-Attributen Escaping brauchen (; ' " & \)
+$products = [
+    ['T-Shirt Bergblick', 19.90], ['Hoodie Nordlicht', 49.00], ['Jeans Classic', 79.95], ['Mütze Wolle', 14.50],
+    ['Käse "Bergblick" & Co; it\'s', 9.90], ['Rucksack 20 L', 89.00], ['Trinkflasche', 12.99], ['Notizbuch A5', 6.50],
+    ['Geschenkset Winter', 39.90], ['Gutscheinkarte', 25.00], ['Kerze Duft Tanne', 8.90], ['Tasse Muster', 11.00],
+];
+$payload = [];
+foreach ($products as $i => [$name, $gross]) {
+    $payload[] = [
+        'id' => Uuid::randomHex(),
+        'productNumber' => sprintf('WSC-DEMO-%03d', $i + 1),
+        'name' => $name,
+        'stock' => 50,
+        'active' => true,
+        'taxId' => $taxId,
+        'manufacturerId' => $manufacturers[$i % 3],
+        'price' => [['currencyId' => Defaults::CURRENCY, 'gross' => $gross, 'net' => round($gross / 1.19, 2), 'linked' => true]],
+        'categories' => array_values(array_unique([['id' => $categories[intdiv($i, 4)]], ['id' => $categories[$i % 3]]], SORT_REGULAR)),
+        'visibilities' => [['salesChannelId' => $salesChannelId, 'visibility' => 30]],
+    ];
+}
+$c->get('product.repository')->create($payload, $ctx);
+echo 'Angelegt: ' . count($payload) . " Produkte, 3 Kategorien, 3 Hersteller.\n";

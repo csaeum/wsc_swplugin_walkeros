@@ -1,0 +1,6 @@
+{% sw_extends '@Storefront/storefront/page/checkout/finish/index.html.twig' %}
+
+{% block page_checkout_finish %}
+    {{ parent() }}
+    {% sw_include '@WSCPluginSWWalkerOS/storefront/wsc/order-marker.html.twig' with { kind: 'complete', order: page.order } %}
+{% endblock %}

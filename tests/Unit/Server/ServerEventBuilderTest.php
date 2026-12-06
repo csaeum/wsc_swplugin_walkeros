@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of WSC Shopware WalkerOS Plugin.
+ *
+ * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
+ *
+ * This source file is subject to the GNU Affero General Public License v3
+ * that is bundled with this source code in the file LICENSE.
+ */
+
+namespace WSC\WSCPluginSWWalkerOS\Tests\Unit\Server;
+
+use PHPUnit\Framework\TestCase;
+use WSC\WSCPluginSWWalkerOS\Server\OrderContext;
+use WSC\WSCPluginSWWalkerOS\Server\ServerEventBuilder;
+
+require_once __DIR__ . '/OrderFixture.php';
+
+class ServerEventBuilderTest extends TestCase
+{
+    private function context(bool $analytics, bool $marketing): OrderContext
+    {
+        return new OrderContext($analytics, $marketing, 'c-1', null, 'dev-1', 'Agent', '203.0.113.7', $marketing ? 'fbp-1' : null, null, null, 1000);
+    }
+
+    public function testBuildsOrderCompleteWithNumberAsText(): void
+    {
+        $event = (new ServerEventBuilder())->build(OrderFixture::order('10000', 'SOMMER'), $this->context(true, false), false, false, 1700000000);
+
+        static::assertNotNull($event);
+        static::assertSame('order complete', $event['name']);
+        static::assertSame(['id' => '10000', 'value' => 9.9, 'tax' => 1.58, 'shipping' => 0.0, 'currency' => 'EUR', 'coupon' => 'SOMMER'], $event['data']);
+        static::assertCount(1, $event['nested']);
+        static::assertSame(['id' => 'WSC-DEMO-005', 'name' => 'Käse "Bergblick" & Co; it\'s', 'price' => 9.9, 'quantity' => 1, 'currency' => 'EUR'], $event['nested'][0]['data']);
+        static::assertSame('server', $event['trigger']);
+        static::assertSame(1700000000000, $event['timestamp']);
+    }
+
+    public function testVariantIsTheProductNumberAndMissingOptionsAreLeftOut(): void
+    {
+        $order = OrderFixture::order();
+        $order->getLineItems()?->first()?->setPayload([
+            'productNumber' => 'WSC-DEMO-020-L-BL',
+            'options' => [['group' => 'Größe', 'option' => 'L'], ['group' => 'Farbe', 'option' => 'Blau'], 'kaputt'],
+        ]);
+
+        $event = (new ServerEventBuilder())->build($order, $this->context(true, false), false, false, 1);
+
+        static::assertNotNull($event);
+        static::assertSame('WSC-DEMO-020-L-BL', $event['nested'][0]['data']['variant']);
+        static::assertArrayNotHasKey('variant', (new ServerEventBuilder())->build(OrderFixture::order(), $this->context(true, false), false, false, 1)['nested'][0]['data'] ?? []);
+    }
+
+    public function testAnalyticsSendsDeviceIpAndAgentButNoClickIds(): void
+    {
+        $event = (new ServerEventBuilder())->build(OrderFixture::order(), $this->context(true, false), false, false, 1);
+
+        static::assertEquals((object) ['device' => 'dev-1', 'ip' => '203.0.113.7', 'userAgent' => 'Agent'], $event['user'] ?? null);
+        static::assertSame(['analytics' => true, 'marketing' => false, 'ga4' => false, 'meta' => false, 'pinterest' => false, 'metaServer' => false, 'pinterestServer' => false], $event['consent'] ?? null);
+    }
+
+    public function testLanguageComesFromTheOrderLocaleAndOnlyWithMatchingData(): void
+    {
+        $withLanguage = (new ServerEventBuilder())->build(OrderFixture::order(localeCode: 'de-DE'), $this->context(true, false), false, false, 1);
+        $withoutMatching = (new ServerEventBuilder())->build(OrderFixture::order(localeCode: 'de-DE'), $this->context(false, true), false, false, 1);
+        $broken = (new ServerEventBuilder())->build(OrderFixture::order(localeCode: 'x;y'), $this->context(true, false), false, false, 1);
+
+        static::assertSame('de-DE', $withLanguage['user']->language ?? null);
+        static::assertObjectNotHasProperty('language', $withoutMatching['user'] ?? new \stdClass());
+        static::assertObjectNotHasProperty('language', $broken['user'] ?? new \stdClass());
+    }
+
+    public function testMarketingWithoutServerOptionsSendsNoIpAndAgent(): void
+    {
+        $event = (new ServerEventBuilder())->build(OrderFixture::order(), $this->context(false, true), false, false, 1);
+
+        static::assertEquals((object) ['device' => 'dev-1', 'fbp' => 'fbp-1'], $event['user'] ?? null);
+        static::assertFalse($event['consent']['metaServer'] ?? true);
+    }
+
+    public function testMarketingWithMetaServerSendsIpAndAgent(): void
+    {
+        $event = (new ServerEventBuilder())->build(OrderFixture::order(), $this->context(false, true), true, false, 1);
+
+        static::assertEquals((object) ['device' => 'dev-1', 'ip' => '203.0.113.7', 'userAgent' => 'Agent', 'fbp' => 'fbp-1'], $event['user'] ?? null);
+        static::assertTrue($event['consent']['metaServer'] ?? false);
+        static::assertFalse($event['consent']['pinterestServer'] ?? true);
+    }
+
+    public function testOrderWithoutNumberOrItemsGivesNoEvent(): void
+    {
+        $noNumber = OrderFixture::order();
+        $noNumber->setOrderNumber('');
+        static::assertNull((new ServerEventBuilder())->build($noNumber, $this->context(true, false), false, false, 1));
+
+        $noItems = OrderFixture::order();
+        $noItems->setLineItems(new \Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemCollection());
+        static::assertNull((new ServerEventBuilder())->build($noItems, $this->context(true, false), false, false, 1));
+    }
+}

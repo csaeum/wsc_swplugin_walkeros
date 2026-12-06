@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of WSC Shopware WalkerOS Plugin.
+ *
+ * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
+ *
+ * This source file is subject to the GNU Affero General Public License v3
+ * that is bundled with this source code in the file LICENSE.
+ */
+
+namespace WSC\WSCPluginSWWalkerOS\Server;
+
+use Psr\Log\LoggerInterface;
+use Shopware\Core\Checkout\Cart\Event\CheckoutOrderPlacedEvent;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use WSC\WSCPluginSWWalkerOS\Service\TaggingSettings;
+
+/**
+ * Speichert beim Bestellabschluss, solange der Besucher noch im Request ist, was der Serverweg später braucht
+ * (OrderContext, Custom Field der Bestellung). Ohne Einwilligung, ohne Serverweg oder ohne Collector-Angaben
+ * passiert nichts. Fehler hier dürfen den Bestellabschluss nie stören.
+ */
+final class OrderContextRecorder implements EventSubscriberInterface
+{
+    /**
+     * @param EntityRepository<\Shopware\Core\Checkout\Order\OrderCollection> $orderRepository
+     */
+    public function __construct(
+        private readonly TaggingSettings $settings,
+        private readonly CollectorConfig $collector,
+        private readonly ConsentSource $consent,
+        private readonly RequestStack $requestStack,
+        private readonly EntityRepository $orderRepository,
+        private readonly LoggerInterface $logger,
+    ) {
+    }
+
+    public static function getSubscribedEvents(): array
+    {
+        return [CheckoutOrderPlacedEvent::class => 'onOrderPlaced'];
+    }
+
+    public function onOrderPlaced(CheckoutOrderPlacedEvent $event): void
+    {
+        $channelContext = $event->getSalesChannelContext();
+        if (!$this->collector->isConfigured() || !$this->settings->isEventEnabled('order_complete_server', $channelContext->getSalesChannelId())) {
+            return;
+        }
+
+        $request = $this->requestStack->getCurrentRequest();
+        if (null === $request) {
+            return;
+        }
+
+        try {
+            $consent = $this->consent->read($request, $channelContext);
+            if (null === $consent || (!$consent['analytics'] && !$consent['marketing'])) {
+                return;
+            }
+
+            $context = OrderContext::fromRequest($request, $consent, time());
+            $this->orderRepository->update([[
+                'id' => $event->getOrderId(),
+                'customFields' => [OrderContext::FIELD => $context->toArray()],
+            ]], $event->getContext());
+        } catch (\Throwable $exception) {
+            $this->logger->error('walkerOS: order context could not be saved', ['order' => $event->getOrderId(), 'exception' => $exception->getMessage()]);
+        }
+    }
+}

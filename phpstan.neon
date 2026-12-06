@@ -1,0 +1,7 @@
+includes:
+    - /tmp/phpstan-tools/vendor/shopwarelabs/phpstan-shopware/rules.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
