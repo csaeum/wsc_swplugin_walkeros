@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * This file is part of WSC Shopware WalkerOS Plugin.
+ * This file is part of wsc_swplugin_walkeros.
  *
  * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
  *
@@ -40,4 +40,7 @@ class WSCPluginSWWalkerOS extends Plugin
             ['prefix' => TaggingSettings::CONFIG_PREFIX . '%']
         );
     }
+
+
+
 }
