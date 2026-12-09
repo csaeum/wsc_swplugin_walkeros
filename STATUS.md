@@ -3,9 +3,9 @@
 > Beschreibt immer nur den **aktuellen Moment**. Geschichte steht in Git und in den Issues.
 > Hintergrund: `Projekt.md`, Pipeline: `CICD-Actions.md`, Event-Katalog: `docs/events.md`, Testmatrix: `docs/testmatrix.md`.
 
-## Aktueller Stand — 2026-12-02
+## Aktueller Stand — 2026-12-09
 
-**Aktives Thema:** Abschluss vor dem ersten Release. Alle Phasen (#2–#8) und die Inhalts-Events (#9) sind auf `main` (PR #10–#20 und #24, jeweils lokal gemergt, weil die API-Merge-Anfrage 422 liefert; die PRs sind in Forgejo geschlossen, nicht „gemergt“). Es gibt nur noch den Branch `main`. Version in `composer.json`: `2026.12.1`, Tag `v2026-12-1`.
+**Aktives Thema:** Released als `v2026-12-6` (Forgejo und GitHub, mit ZIP). Zuvor Abschluss vor dem ersten Release. Alle Phasen (#2–#8) und die Inhalts-Events (#9) sind auf `main` (PR #10–#20 und #24, jeweils lokal gemergt, weil die API-Merge-Anfrage 422 liefert; die PRs sind in Forgejo geschlossen, nicht „gemergt“). Es gibt nur noch den Branch `main`. Version in `composer.json`: `2026.12.6`, Tag `v2026-12-6` (`v2026-12-5` blieb ohne Release).
 
 **Umfang:**
 - Loader `walker.js` nach Einwilligung (`walkeros-consent.js`, `window.wscConsent`), Schalter pro Verkaufskanal und je Ereignis (Standard: aus).
@@ -19,8 +19,8 @@
 **Echtlauf 2026-11-30** (lokaler Stack, echte `walker.js` 4.9, Meta-/Pinterest-Attrappen, Matomo): Page, Liste, Produkt, Warenkorb, Checkout, Bestellung, Consent und Widerruf, Serverweg, Netto-Kundengruppe, Gutschein. Ergebnisse und Fehler (Produkte gingen bei `elb()` verloren, `order start` mehrfach, `product click` beim Klick auf „In den Warenkorb“) stehen in `docs/testmatrix.md`; alle sind behoben.
 
 **Nächster Schritt:**
-1. Entschieden (2026-12-02): kein `product impression` (nur `list view`, `product click`), Release-Version `v2026-12-1` mit `composer.json` `2026.12.1`, alle Inhalts-Events mit `user data` gehasht als Opt-in, Query in `page view` im Stack lösen (Docker-Stacks #28).
-2. Release: Version in `composer.json` anpassen, Tag setzen, `build-release` abwarten. GitHub-Mirror nach `/home/csaeum/AI-Rules-MD/git.md` (jeder Schritt bestätigen: leeres privates Repo anlegen, Push-Mirror durch Christian, prüfen, Dependabot durch Christian).
+1. Entschieden (2026-12-02): kein `product impression` (nur `list view`, `product click`), alle Inhalts-Events mit `user data` gehasht als Opt-in, Query in `page view` im Stack lösen (Docker-Stacks #28).
+2. Nächstes Release: Version in `composer.json` = Tag, Tag auf `main` setzen, Forgejo-Release und GitHub „Release-Checks“ abwarten.
 3. Am 2026-12-05 gesamt mit echter `walker.js` im lokalen Stack `walkeros-swplugin` geprüft (Kaufweg, Serverweg, Einwilligungsfälle, YouTube, Vimeo, Kontakt- und Newsletter-Formular, Entfernen im Offcanvas, Kanal-Schalter, `user data` auf der Danke-Seite), siehe `docs/testmatrix.md`. Mit eingeloggtem Admin und Demo-Varianten (`WSC-DEMO-020`) geprüft: Schalter per Klick, Kanal-Überschreibung, Variantenwechsel, AJAX-Liste; dabei fehlte `variant` bei add/remove/cart/order/Serverweg (behoben). `product click` trägt jetzt `list` (`category`, `search`, `cross_selling`, `slider`), mit echten Listen geprüft. Noch offen: strikte CSP, Scheduled-Task-Runner im Zielshop, echte Matomo-/Meta-/Pinterest-Ziele.
 4. Stack (`analytics-walkeros`): Issue #26 (Browser-String-ID gegen Server), #28 (Query in `page view`), Mapping der neuen Inhalts-Events (#29).
 
