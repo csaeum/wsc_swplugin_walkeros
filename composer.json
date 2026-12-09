@@ -1,7 +1,7 @@
 {
     "name": "wsc/wsc-plugin-sw-walkeros",
     "description": "WSC | WalkerOS: marks up the Shopware storefront with walkerOS data-elb attributes and loads walker.js after consent",
-    "version": "2026.12.5",
+    "version": "2026.12.6",
     "type": "shopware-platform-plugin",
     "license": "AGPL-3.0-or-later",
     "authors": [
