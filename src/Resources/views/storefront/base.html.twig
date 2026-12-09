@@ -31,7 +31,7 @@
         <div hidden data-elb="product" data-elb-product="{{ wsc_elb_value({
             id: wscProduct.productNumber,
             name: wscProduct.translated.name,
-            price: wscProduct.calculatedPrice.unitPrice,
+            price: (wscProduct.calculatedPrices.count > 0 ? wscProduct.calculatedPrices.first.unitPrice : wscProduct.calculatedPrice.unitPrice),
             currency: context.currency.isoCode,
             brand: wscProduct.manufacturer.translated.name,
             variant: wscVariant ?: null

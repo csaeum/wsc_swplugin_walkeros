@@ -8,14 +8,12 @@
 #}
 {% block component_product_box %}
     {% if product and (wsc_elb_event('product_click') or wsc_elb_event('product_impression')) %}
-        {% set wscVariant = '' %}
-        {% for option in product.variation %}
-            {% set wscVariant = wscVariant ~ (wscVariant ? ' / ' : '') ~ option.option %}
-        {% endfor %}
+        {# variant = code of the variant (its product number), only for a product with options #}
+        {% set wscVariant = (product.variation)|length > 0 ? product.productNumber : '' %}
         <div class="h-100" data-wsc-elb-events="{{ (wsc_elb_event('product_click') ? 'click ' : '') ~ (wsc_elb_event('product_impression') ? 'impression' : '') }}" data-wsc-elb-click="{{ {
             id: product.productNumber,
             name: product.translated.name,
-            price: product.calculatedPrice.unitPrice,
+            price: (product.calculatedPrices.count > 0 ? product.calculatedPrices.first.unitPrice : product.calculatedPrice.unitPrice),
             currency: context.currency.isoCode,
             brand: product.manufacturer.translated.name,
             variant: wscVariant ?: null,

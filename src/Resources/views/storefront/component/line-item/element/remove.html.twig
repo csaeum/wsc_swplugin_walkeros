@@ -3,10 +3,8 @@
 {% block component_line_item_remove_redirect %}
     {{ parent() }}
     {% if lineItem and lineItem.type == 'product' and wsc_elb_event('cart_remove') %}
-        {% set wscVariant = '' %}
-        {% for option in lineItem.payload.options ?? [] %}
-            {% set wscVariant = wscVariant ~ (wscVariant ? ' / ' : '') ~ option.option %}
-        {% endfor %}
+        {# variant = code of the variant (its product number), only for a product with options #}
+        {% set wscVariant = (lineItem.payload.options ?? [])|length > 0 ? lineItem.payload.productNumber : '' %}
         <input type="hidden" data-wsc-elb-event="remove" data-wsc-elb-product="{{ {
             id: lineItem.payload.productNumber,
             name: lineItem.label,
