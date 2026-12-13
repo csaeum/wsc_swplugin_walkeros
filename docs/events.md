@@ -77,7 +77,7 @@ Produktfelder (#4): `id` (Artikelnummer), `name`, `price` (Einzelpreis wie angez
 | `order_start` | `order start` | Bestätigungsseite beim Laden | `value`, `shipping`, `currency`, Positionen | JS | ✅ #6 |
 | `checkout_step` | `checkout step` | Versandart (`shipping`) bzw. Zahlart (`payment`) gewählt | `step`, `method` (Code), `value`, `currency`, Positionen | JS | ✅ #6 |
 | `order_complete` | `order complete` | Danke-Seite, einmal pro Bestellnummer und Browser | `id`, `value`, `tax`, `shipping`, `currency`, `coupon`, Positionen | JS | ✅ #6 |
-| `order_complete_server` | `order complete` | Bestellabschluss, sofort und unabhängig vom Zahlungsstatus (#10) | wie oben, `id` als Text, zusätzlich `discount` (Rabatt als Betrag) und je Position `category` (Hauptkategorie) | Server | ✅ #6, #10, Details unten |
+| `order_complete_server` | `order complete` | Bestellabschluss, sofort und unabhängig vom Zahlungsstatus (#10) | wie oben, `id` als Text, zusätzlich `discount` (Rabatt als Betrag) und je Position `category` (Hauptkategorie des Kanals, sonst die erste zugewiesene Kategorie im Navigationsbaum des Kanals, #17) | Server | ✅ #6, #10, Details unten |
 
 > Hinweis: Im Shopware-Checkout gibt es keine feste Trennung „erster Schritt / Zahlungsseite" wie in Sylius. Die
 > Zuordnung von `order start` und `checkout step` zu den Shopware-Seiten (Cart, Confirm, Finish) ist in Phase 3 festzulegen
@@ -158,7 +158,7 @@ Keine personenbezogenen Daten (keine E-Mail, Namen, Adressen, Kundennummern, Gut
 | Produkt: `name` | Produktname (Übersetzung der Kontextsprache) |
 | Produkt: `price` | Einzelpreis brutto |
 | Produkt: `variant` | Code der Variante (ihre Produktnummer, gleich `id`), nur wenn das Produkt Optionen hat; bei `product view`, `click`, `add`, `remove`, `cart view`, `order *` und im Serverweg |
-| Produkt: `category` | Hauptkategorie |
+| Produkt: `category` | Hauptkategorie des Kanals, sonst die zugewiesene Kategorie mit der kleinsten Ebene (bei gleicher Ebene nach Name), bei Varianten die des Elternprodukts (#17) |
 | Produkt: `quantity` / `position` | Menge / Platz im Listing ab 1 |
 | Bestellung: `id` | Bestellnummer (muss ein Nicht-Ziffern-Zeichen enthalten) |
 | `value`, `tax`, `shipping` | Bestellsumme, Steuer, Versandkosten |

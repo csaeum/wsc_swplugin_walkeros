@@ -48,8 +48,10 @@ final class SendOrderCompleteHandler
     public function __invoke(SendOrderComplete $message): void
     {
         $context = Context::createCLIContext();
+        // a variant without categories of its own gets those of its parent product (#17)
+        $context->setConsiderInheritance(true);
         $criteria = new Criteria([$message->orderId]);
-        $criteria->addAssociations(['lineItems.product.mainCategories.category', 'currency', 'language.locale']);
+        $criteria->addAssociations(['lineItems.product.mainCategories.category', 'lineItems.product.categories', 'salesChannel', 'currency', 'language.locale']);
         $order = $this->orderRepository->search($criteria, $context)->getEntities()->first();
         if (null === $order) {
             return;
