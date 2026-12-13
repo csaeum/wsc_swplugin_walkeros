@@ -61,7 +61,7 @@ final class ServerEventBuilder
                     'quantity' => $item->getQuantity(),
                     'currency' => $currency,
                     'variant' => $this->variantOf($payload),
-                    'category' => $this->categoryOf($item, $order->getSalesChannelId()),
+                    'category' => $this->categoryOf($item, $order->getSalesChannelId(), $order->getSalesChannel()?->getNavigationCategoryId()),
                 ]),
                 'nested' => [],
                 'context' => new \stdClass(),
@@ -131,24 +131,62 @@ final class ServerEventBuilder
     }
 
     /**
-     * Name of the main category of the product in the sales channel of the order (the same value Matomo shows as the
-     * item category). Null when the product has none or was deleted since the order.
+     * Name of the category of the product in the sales channel of the order (the value Matomo shows as the item
+     * category, #17): the main category of the channel, else the assigned category (a variant inherits those of its
+     * parent product) inside the navigation tree of the channel. Null when the product has none or was deleted since the order.
      */
-    private function categoryOf(OrderLineItemEntity $item, string $salesChannelId): ?string
+    private function categoryOf(OrderLineItemEntity $item, string $salesChannelId, ?string $navigationCategoryId): ?string
     {
-        foreach ($item->getProduct()?->getMainCategories() ?? [] as $main) {
+        $product = $item->getProduct();
+        foreach ($product?->getMainCategories() ?? [] as $main) {
             if ($main->getSalesChannelId() !== $salesChannelId) {
                 continue;
             }
 
             // getVars() only holds loaded properties, so a category that was not loaded gives null instead of an error
             $category = $main->getVars()['category'] ?? null;
-            $name = $category instanceof CategoryEntity ? ($category->getTranslated()['name'] ?? $category->getName()) : null;
-
-            return \is_string($name) && '' !== $name ? $name : null;
+            $name = $category instanceof CategoryEntity ? $this->categoryName($category) : null;
+            if (null !== $name) {
+                return $name;
+            }
         }
 
-        return null;
+        // the reader inherits the categories of the parent product for a variant without categories of its own
+        $assigned = $product?->getCategories();
+        if (null === $assigned) {
+            return null;
+        }
+
+        $candidates = [];
+        foreach ($assigned as $category) {
+            if (null !== $navigationCategoryId && !$this->isInTree($category, $navigationCategoryId)) {
+                continue;
+            }
+            $name = $this->categoryName($category);
+            if (null !== $name) {
+                $candidates[] = [$category->getLevel(), $name];
+            }
+        }
+        if ([] === $candidates) {
+            return null;
+        }
+
+        // the same product always gets the same category: shallowest level first, then by name
+        usort($candidates, static fn (array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+
+        return $candidates[0][1];
+    }
+
+    private function isInTree(CategoryEntity $category, string $rootId): bool
+    {
+        return $category->getId() === $rootId || str_contains((string) $category->getPath(), '|' . $rootId . '|');
+    }
+
+    private function categoryName(CategoryEntity $category): ?string
+    {
+        $name = $category->getTranslated()['name'] ?? $category->getName();
+
+        return \is_string($name) && '' !== $name ? $name : null;
     }
 
     /**

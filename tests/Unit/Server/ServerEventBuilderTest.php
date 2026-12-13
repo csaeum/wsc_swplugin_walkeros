@@ -14,10 +14,12 @@ declare(strict_types=1);
 namespace WSC\WSCPluginSWWalkerOS\Tests\Unit\Server;
 
 use PHPUnit\Framework\TestCase;
+use Shopware\Core\Content\Category\CategoryCollection;
 use Shopware\Core\Content\Category\CategoryEntity;
 use Shopware\Core\Content\Product\ProductEntity;
 use Shopware\Core\Content\Seo\MainCategory\MainCategoryCollection;
 use Shopware\Core\Content\Seo\MainCategory\MainCategoryEntity;
+use Shopware\Core\System\SalesChannel\SalesChannelEntity;
 use WSC\WSCPluginSWWalkerOS\Server\OrderContext;
 use WSC\WSCPluginSWWalkerOS\Server\ServerEventBuilder;
 
@@ -83,6 +85,69 @@ class ServerEventBuilderTest extends TestCase
         $event = (new ServerEventBuilder())->build($order, $this->context(true, false), false, false, 1);
 
         static::assertSame('Lenkradleder', $event['nested'][0]['data']['category'] ?? null);
+    }
+
+    private function category(string $id, string $name, int $level, string $path): CategoryEntity
+    {
+        $category = new CategoryEntity();
+        $category->setUniqueIdentifier($id);
+        $category->setId($id);
+        $category->setName($name);
+        $category->setLevel($level);
+        $category->setPath($path);
+
+        return $category;
+    }
+
+    /**
+     * @param list<CategoryEntity> $own
+     */
+    private function categoryOfProduct(array $own, ?string $navigationId = 'nav-1'): ?string
+    {
+        $order = OrderFixture::order();
+        $product = new ProductEntity();
+        $product->setUniqueIdentifier('product-1');
+        $product->setCategories(new CategoryCollection($own));
+        $order->getLineItems()?->first()?->setProduct($product);
+        if (null !== $navigationId) {
+            $channel = new SalesChannelEntity();
+            $channel->setUniqueIdentifier('sc-1');
+            $channel->setNavigationCategoryId($navigationId);
+            $order->setSalesChannel($channel);
+        }
+
+        $event = (new ServerEventBuilder())->build($order, $this->context(true, false), false, false, 1);
+
+        return $event['nested'][0]['data']['category'] ?? null;
+    }
+
+    public function testCategoryFallsBackToTheAssignedCategoryInTheNavigationTree(): void
+    {
+        $inTree = $this->category('cat-a', 'Naturleder', 2, '|nav-1|');
+        $elsewhere = $this->category('cat-b', 'Fremder Baum', 1, '|andere-wurzel|');
+
+        static::assertSame('Naturleder', $this->categoryOfProduct([$elsewhere, $inTree]));
+    }
+
+    public function testTheChoiceAmongSeveralCategoriesIsStable(): void
+    {
+        $deep = $this->category('cat-1', 'AAA tief', 3, '|nav-1|x|');
+        $b = $this->category('cat-2', 'Bioleder', 2, '|nav-1|');
+        $a = $this->category('cat-3', 'Autoleder', 2, '|nav-1|');
+
+        static::assertSame('Autoleder', $this->categoryOfProduct([$deep, $b, $a]));
+        static::assertSame('Autoleder', $this->categoryOfProduct([$a, $b, $deep]));
+    }
+
+    public function testNoCategoryGivesNoCategoryField(): void
+    {
+        static::assertNull($this->categoryOfProduct([]));
+        static::assertNull($this->categoryOfProduct([$this->category('cat-b', 'Fremder Baum', 1, '|andere-wurzel|')]));
+    }
+
+    public function testWithoutLoadedSalesChannelTheTreeIsNotChecked(): void
+    {
+        static::assertSame('Fremder Baum', $this->categoryOfProduct([$this->category('cat-b', 'Fremder Baum', 1, '|andere-wurzel|')], null));
     }
 
     public function testVariantIsTheProductNumberAndMissingOptionsAreLeftOut(): void
