@@ -5,7 +5,7 @@
 
 ## Aktueller Stand — 2026-12-09
 
-**Aktives Thema:** Released als `v2026-12-6` (Forgejo und GitHub, mit ZIP). Zuvor Abschluss vor dem ersten Release. Alle Phasen (#2–#8) und die Inhalts-Events (#9) sind auf `main` (PR #10–#20 und #24, jeweils lokal gemergt, weil die API-Merge-Anfrage 422 liefert; die PRs sind in Forgejo geschlossen, nicht „gemergt“). Es gibt nur noch den Branch `main`. Version in `composer.json`: `2026.12.6`, Tag `v2026-12-6` (`v2026-12-5` blieb ohne Release).
+**Aktives Thema:** Release `v2026-12-7`: Serverweg sendet `order complete` sofort beim Bestellabschluss statt bei „bezahlt“ (#10), mit `discount` und Positions-`category`. Offen: Live-Test auf projektleder.de (Worker, `.env.local`, `taggingEnabled`, siehe #11). Davor released als `v2026-12-6` (Forgejo und GitHub, mit ZIP). Zuvor Abschluss vor dem ersten Release. Alle Phasen (#2–#8) und die Inhalts-Events (#9) sind auf `main` (PR #10–#20 und #24, jeweils lokal gemergt, weil die API-Merge-Anfrage 422 liefert; die PRs sind in Forgejo geschlossen, nicht „gemergt“). Es gibt nur noch den Branch `main`. Version in `composer.json`: `2026.12.6`, Tag `v2026-12-6` (`v2026-12-5` blieb ohne Release).
 
 **Umfang:**
 - Loader `walker.js` nach Einwilligung (`walkeros-consent.js`, `window.wscConsent`), Schalter pro Verkaufskanal und je Ereignis (Standard: aus).
