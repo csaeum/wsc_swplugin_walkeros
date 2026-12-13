@@ -221,7 +221,7 @@ Quellen: [walkerOS-Doku](https://www.walkeros.io/docs/) und
 - **Einstellungen über Shopware-SystemConfig (`config.xml`) pro Verkaufskanal**, Standard: **aus**, jedes Event einzeln
   schaltbar. Bei „aus" geben Twig-Funktionen und Blöcke nichts aus, das HTML ist identisch mit dem ohne Plugin.
   Keine eigene Tabelle, keine eigene Admin-Oberfläche. *Entscheidung 2026-11-22.*
-- **Serverweg für `order complete` ist Teil des Plans** (Phase 5, #6): asynchron über die Message Queue, Collector-URL und Token aus `.env.local` (nie im Repo, nie in der Admin-Konfiguration), dieselbe Bestell-ID wie im Browser-Event.
+- **Serverweg für `order complete` ist Teil des Plans** (Phase 5, #6): asynchron über die Message Queue, Collector-Adresse und Token als Plugin-Felder je Verkaufskanal (#13, seit 2026-12-13; vorher nur `.env.local`. Entscheidung: ein Feld im Admin ist einfacher zu pflegen als eine Datei auf dem Server, Umgebungsvariablen bleiben als Rückfall; das Token liegt in der Datenbank, nie im Repo), dieselbe Bestell-ID wie im Browser-Event.
   *Entscheidung 2026-11-22.*
 - **Datenschutz zuerst:** keine Formularinhalte, keine E-Mail-Adressen, keine Namen, keine Adressen, keine Kundennummern
   in Attributen; bei Links nur Ziel-Host ohne Pfad und Query; Gutschein nur als Code.
@@ -245,7 +245,7 @@ Quellen: [walkerOS-Doku](https://www.walkeros.io/docs/) und
 
 | Thema | Frage |
 |---|---|
-| Serverweg | Token-Format am Collector (Stack `analytics-walkeros` #1); Queue und Token aus `.env.local` sind entschieden (#6) |
+| Serverweg | Token-Format am Collector (Stack `analytics-walkeros` #1); Queue und Token (Plugin-Feld, Rückfall `.env.local`) sind entschieden (#6, #13) |
 | Produkt-ID | `productNumber` als `id` (Vorschlag) – passt das zum Produkt-Feed? Varianten: Variantennummer als `variant`? |
 | Test-Theme | Standard-Storefront-Theme oder `sw6-theme` aus dem DDEV-Verzeichnis zusätzlich testen? |
 

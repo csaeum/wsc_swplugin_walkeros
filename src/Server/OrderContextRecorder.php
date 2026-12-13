@@ -36,7 +36,7 @@ final class OrderContextRecorder implements EventSubscriberInterface
      */
     public function __construct(
         private readonly TaggingSettings $settings,
-        private readonly CollectorConfig $collector,
+        private readonly CollectorConfigProvider $collectors,
         private readonly ConsentSource $consent,
         private readonly RequestStack $requestStack,
         private readonly EntityRepository $orderRepository,
@@ -53,7 +53,7 @@ final class OrderContextRecorder implements EventSubscriberInterface
     public function onOrderPlaced(CheckoutOrderPlacedEvent $event): void
     {
         $channelContext = $event->getSalesChannelContext();
-        if (!$this->collector->isConfigured() || !$this->settings->isEventEnabled('order_complete_server', $channelContext->getSalesChannelId())) {
+        if (!$this->collectors->forChannel($channelContext->getSalesChannelId())->isConfigured() || !$this->settings->isEventEnabled('order_complete_server', $channelContext->getSalesChannelId())) {
             return;
         }
 

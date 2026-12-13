@@ -65,11 +65,13 @@ Vorher einen DB-Dump machen (`ddev export-db --file=…`). Entfernen: Produkte, 
 
 ## Serverweg im DDEV prüfen (ohne echten Collector)
 
-Der Serverweg braucht `WSC_WALKEROS_COLLECTOR_URL` und `WSC_WALKEROS_PURCHASE_TOKEN` in der Umgebung des Webservers und der Queue. Im DDEV ohne
-Änderung an `.ddev/` ging das so (Wegwerf-Prüfung, nichts davon gehört ins Repo):
+Der Serverweg braucht die Plugin-Felder `serverCollectorUrl` und `serverPurchaseToken` (oder als Rückfall die Umgebungsvariablen
+`WSC_WALKEROS_COLLECTOR_URL` und `WSC_WALKEROS_PURCHASE_TOKEN`). Im DDEV ohne Änderung an `.ddev/` ging das so (Wegwerf-Prüfung, nichts davon gehört ins Repo):
+
+0. Felder setzen: `bin/console system:config:set --json WSCPluginSWWalkerOS.config.serverCollectorUrl '"http://127.0.0.1:9099"'` und `…serverPurchaseToken '"test"'`, danach `taggingEnabled` einschalten. Nach dem Test die zwei Felder wieder löschen und `taggingEnabled` ausschalten.
 
 1. Mock-Collector in `/tmp` des Web-Containers: `php -S 127.0.0.1:9099 /tmp/mock.php` (schreibt Methode, Pfad, `Authorization` und Body in eine Logdatei).
-2. Zweiter Shop-Server mit den Variablen: `WSC_WALKEROS_COLLECTOR_URL=http://127.0.0.1:9099 WSC_WALKEROS_PURCHASE_TOKEN=test HTTPS=on php -S 127.0.0.1:8081 -t public public/index.php`,
+2. Zweiter Shop-Server (ohne Umgebungsvariablen): `HTTPS=on php -S 127.0.0.1:8081 -t public public/index.php`,
    Anfragen mit `Host: sw6-plugin.ddev.site`. Gast-Bestellung per `curl` mit Cookies `cc_cookie` (gültige Revision aus `/cookie-consent/config`) und `elbDeviceId`.
 3. Bestellung aufgeben (das Einreihen passiert beim Bestellabschluss, ein Zahlungsstatus ist nicht nötig), dann
    `WSC_…=… bin/console messenger:consume async --limit=15 --time-limit=20`.

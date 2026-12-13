@@ -24,7 +24,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\EntitySearchResult;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
-use WSC\WSCPluginSWWalkerOS\Server\CollectorConfig;
+use WSC\WSCPluginSWWalkerOS\Server\CollectorConfigProvider;
 use WSC\WSCPluginSWWalkerOS\Server\OrderContext;
 use WSC\WSCPluginSWWalkerOS\Server\SendOrderComplete;
 use WSC\WSCPluginSWWalkerOS\Server\SendOrderCompleteHandler;
@@ -61,7 +61,9 @@ class SendOrderCompleteHandlerTest extends TestCase
             return new MockResponse('{}', ['http_code' => $status]);
         });
 
-        return new SendOrderCompleteHandler($this->orderRepository, new TaggingSettings($config), new CollectorConfig($url, $token), new ServerEventBuilder(), $client, new NullLogger());
+        $settings = new TaggingSettings($config);
+
+        return new SendOrderCompleteHandler($this->orderRepository, $settings, new CollectorConfigProvider($config, $settings, $url, $token), new ServerEventBuilder(), $client, new NullLogger());
     }
 
     private function context(?int $sentAt = null, bool $analytics = true): OrderContext

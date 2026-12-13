@@ -37,7 +37,7 @@ final class SendOrderCompleteHandler
     public function __construct(
         private readonly EntityRepository $orderRepository,
         private readonly TaggingSettings $settings,
-        private readonly CollectorConfig $collector,
+        private readonly CollectorConfigProvider $collectors,
         private readonly ServerEventBuilder $builder,
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
@@ -47,11 +47,6 @@ final class SendOrderCompleteHandler
 
     public function __invoke(SendOrderComplete $message): void
     {
-        $endpoint = $this->collector->endpoint();
-        if (null === $endpoint || '' === $this->collector->token()) {
-            return;
-        }
-
         $context = Context::createCLIContext();
         $criteria = new Criteria([$message->orderId]);
         $criteria->addAssociations(['lineItems.product.mainCategories.category', 'currency', 'language.locale']);
@@ -61,6 +56,12 @@ final class SendOrderCompleteHandler
         }
 
         $channelId = $order->getSalesChannelId();
+        $collector = $this->collectors->forChannel($channelId);
+        $endpoint = $collector->endpoint();
+        if (null === $endpoint || '' === $collector->token()) {
+            return;
+        }
+
         if (!$this->settings->isEventEnabled('order_complete_server', $channelId)) {
             return;
         }
@@ -83,7 +84,7 @@ final class SendOrderCompleteHandler
         }
 
         $status = $this->httpClient->request('POST', $endpoint, [
-            'headers' => ['Authorization' => 'Bearer ' . $this->collector->token()],
+            'headers' => ['Authorization' => 'Bearer ' . $collector->token()],
             'json' => $event,
             'timeout' => $this->timeout,
         ])->getStatusCode();

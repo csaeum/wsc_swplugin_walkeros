@@ -36,9 +36,11 @@
         </service>
 
         <!-- Serverweg (#6, #10): order complete sofort beim Bestellabschluss -->
-        <service id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfig">
-            <argument>%env(WSC_WALKEROS_COLLECTOR_URL)%</argument>
-            <argument>%env(WSC_WALKEROS_PURCHASE_TOKEN)%</argument>
+        <service id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfigProvider">
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings"/>
+            <argument>%env(default::WSC_WALKEROS_COLLECTOR_URL)%</argument>
+            <argument>%env(default::WSC_WALKEROS_PURCHASE_TOKEN)%</argument>
         </service>
 
         <service id="WSC\WSCPluginSWWalkerOS\Server\ConsentSource">
@@ -49,7 +51,7 @@
 
         <service id="WSC\WSCPluginSWWalkerOS\Server\OrderContextRecorder">
             <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings"/>
-            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfig"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfigProvider"/>
             <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\ConsentSource"/>
             <argument type="service" id="request_stack"/>
             <argument type="service" id="order.repository"/>
@@ -61,7 +63,7 @@
         <service id="WSC\WSCPluginSWWalkerOS\Server\SendOrderCompleteHandler">
             <argument type="service" id="order.repository"/>
             <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings"/>
-            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfig"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\CollectorConfigProvider"/>
             <argument type="service" id="WSC\WSCPluginSWWalkerOS\Server\ServerEventBuilder"/>
             <argument type="service" id="http_client"/>
             <argument type="service" id="logger"/>

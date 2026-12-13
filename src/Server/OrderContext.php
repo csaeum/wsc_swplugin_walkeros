@@ -42,6 +42,7 @@ final class OrderContext
         public readonly int $createdAt,
         public readonly ?int $sentAt = null,
         public readonly ?int $expiredAt = null,
+        public readonly ?string $siteUrl = null,
     ) {
     }
 
@@ -67,6 +68,9 @@ final class OrderContext
             $marketing ? self::cookie($request->cookies->get('_fbc')) : null,
             $marketing ? self::cookie($request->cookies->get('_epik')) : null,
             $now,
+            null,
+            null,
+            self::origin($request->getSchemeAndHttpHost()),
         );
     }
 
@@ -94,6 +98,7 @@ final class OrderContext
             $data['createdAt'],
             \is_int($data['sentAt'] ?? null) ? $data['sentAt'] : null,
             \is_int($data['expiredAt'] ?? null) ? $data['expiredAt'] : null,
+            self::origin($data['siteUrl'] ?? null),
         );
     }
 
@@ -118,7 +123,7 @@ final class OrderContext
      */
     public function withExpired(int $now): self
     {
-        return new self($this->analytics, $this->marketing, $this->consentId, $this->consentTimestamp, null, null, null, null, null, null, $this->createdAt, $this->sentAt, $now);
+        return new self($this->analytics, $this->marketing, $this->consentId, $this->consentTimestamp, null, null, null, null, null, null, $this->createdAt, $this->sentAt, $now, $this->siteUrl);
     }
 
     /**
@@ -127,7 +132,7 @@ final class OrderContext
      */
     public function withSent(int $now): self
     {
-        return new self($this->analytics, $this->marketing, $this->consentId, $this->consentTimestamp, null, null, null, null, null, null, $this->createdAt, $now);
+        return new self($this->analytics, $this->marketing, $this->consentId, $this->consentTimestamp, null, null, null, null, null, null, $this->createdAt, $now, null, $this->siteUrl);
     }
 
     /**
@@ -149,7 +154,22 @@ final class OrderContext
             'createdAt' => $this->createdAt,
             'sentAt' => $this->sentAt,
             'expiredAt' => $this->expiredAt,
+            'siteUrl' => $this->siteUrl,
         ], static fn (mixed $value): bool => null !== $value);
+    }
+
+    /**
+     * Schema und Host der Website, auf der bestellt wurde (ohne Pfad), z. B. "https://shop.example.com". Der Stack
+     * wählt damit die Matomo-Site des Kaufs. Alles andere als http(s) mit Host gibt null.
+     */
+    private static function origin(mixed $value): ?string
+    {
+        $parts = \is_string($value) ? parse_url($value) : false;
+        if (!\is_array($parts) || !isset($parts['scheme'], $parts['host']) || !\in_array(strtolower($parts['scheme']), ['http', 'https'], true) || isset($parts['user'])) {
+            return null;
+        }
+
+        return strtolower($parts['scheme']) . '://' . strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
     }
 
     private static function text(mixed $value): ?string

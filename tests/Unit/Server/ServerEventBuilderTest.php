@@ -43,6 +43,19 @@ class ServerEventBuilderTest extends TestCase
         static::assertSame(1700000000000, $event['timestamp']);
     }
 
+    public function testSourceCarriesTheSiteUrlSoTheStackCanPickTheMatomoSite(): void
+    {
+        $with = new OrderContext(true, false, 'c-1', null, 'dev-1', 'Agent', '203.0.113.7', null, null, null, 1000, null, null, 'https://shop.example.com');
+        $event = (new ServerEventBuilder())->build(OrderFixture::order('10000', null), $with, false, false, 1700000000);
+
+        static::assertNotNull($event);
+        static::assertSame(['type' => 'server', 'id' => 'wsc_swplugin_walkeros', 'previous_id' => '', 'url' => 'https://shop.example.com'], $event['source']);
+
+        $without = (new ServerEventBuilder())->build(OrderFixture::order('10000', null), $this->context(true, false), false, false, 1700000000);
+        static::assertNotNull($without);
+        static::assertArrayNotHasKey('url', $without['source']);
+    }
+
     public function testNoDiscountWithoutPromotionAndCategoryOnlyFromTheMainCategoryOfTheChannel(): void
     {
         static::assertArrayNotHasKey('discount', (new ServerEventBuilder())->build(OrderFixture::order(), $this->context(true, false), false, false, 1)['data'] ?? []);

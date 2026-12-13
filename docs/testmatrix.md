@@ -171,7 +171,8 @@ Lokale Prüfungen vorab: PHPUnit 115 Tests, PHPStan Level 8, php-cs-fixer, Node-
 |---|---|---|
 | Jedes Ereignis einzeln ausschalten | Attribut bzw. `elb()`-Aufruf entfällt | ok (Unit-Tests der Schalter), per Klick in der Administration **offen** |
 | Überschreibung pro Verkaufskanal | Einstellung des Kanals gewinnt | **offen** (nur Konsole/DB) |
-| Serverweg ohne `WSC_WALKEROS_COLLECTOR_URL`/`…_PURCHASE_TOKEN` | nichts gespeichert, nichts gesendet | ok (Unit-Tests) |
+| Serverweg ohne Collector-Adresse und Token (Felder und Umgebung leer) | nichts gespeichert, nichts gesendet | ok (Unit-Tests) |
+| Serverweg mit den Plugin-Feldern `serverCollectorUrl`/`serverPurchaseToken`, ohne Umgebungsvariablen (#13) | Bestellung 10066 (Vorkasse `open`): ein `POST /purchase` mit `Bearer <Feldwert>` nach dem Abarbeiten der Queue | ok (DDEV 2026-12-13, Mock-Collector) |
 
 ## Datenschutz-Check (Stand 2026-11-30)
 

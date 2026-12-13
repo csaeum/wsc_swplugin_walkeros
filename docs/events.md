@@ -131,8 +131,10 @@ blockiert oder gefälscht werden können. Der Ablauf:
    als `CleanupOrderContextTaskHandler::RETENTION_DAYS` im Code (keine Einstellung). Die Aufgabe läuft über den Scheduled-Task-Runner des Shops
    (`messenger:consume` bzw. `scheduled-task:run`), nach Installation oder Update ist sie registriert.
 
-**Einrichtung:** `WSC_WALKEROS_COLLECTOR_URL` (Basisadresse, z. B. `https://collect.example.com`, https; http nur für localhost,
-`*.localhost`, `*.test`, `*.ddev.site`) und `WSC_WALKEROS_PURCHASE_TOKEN` (derselbe Wert wie `PURCHASE_TOKEN` im Stack) in der `.env.local`.
+**Einrichtung (#13):** In der Plugin-Konfiguration je Verkaufskanal „Serverweg: Adresse des Collectors“ (Basisadresse ohne `/purchase`,
+z. B. `https://collect.example.com`; https, http nur für localhost, `*.localhost`, `*.test`, `*.ddev.site`; leer: Host der `walker.js`-Adresse)
+und „Serverweg: Purchase-Token“ (Passwortfeld, derselbe Wert wie `PURCHASE_TOKEN` im Stack). Als Rückfall, wenn ein Feld leer ist, gelten
+die Umgebungsvariablen `WSC_WALKEROS_COLLECTOR_URL` und `WSC_WALKEROS_PURCHASE_TOKEN` (`.env.local`). Ohne Adresse und Token sendet der Serverweg nichts.
 Nie in der Administration oder im Repo. Fehlt eines, ist der Serverweg aus. Der Schalter `eventOrderCompleteServer` (Standard an) wirkt
 je Verkaufskanal, `serverMeta` und `serverPinterest` (Standard aus) schalten IP und Browser-String für die Conversions-APIs von Meta und
 Pinterest zu (nur mit Marketing-Einwilligung).

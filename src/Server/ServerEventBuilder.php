@@ -115,7 +115,7 @@ final class ServerEventBuilder
             'entity' => 'order',
             'action' => $action,
             'timestamp' => $now * 1000,
-            'source' => ['type' => 'server', 'id' => 'wsc_swplugin_walkeros', 'previous_id' => ''],
+            'source' => array_filter(['type' => 'server', 'id' => 'wsc_swplugin_walkeros', 'previous_id' => '', 'url' => $context->siteUrl], static fn (?string $value): bool => null !== $value),
         ];
     }
 
