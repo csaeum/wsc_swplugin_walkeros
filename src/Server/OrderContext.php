@@ -16,7 +16,7 @@ namespace WSC\WSCPluginSWWalkerOS\Server;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Was der Server später, wenn die Zahlung „bezahlt“ ist und der Besucher nicht mehr da ist, für das
+ * Was der Server später, wenn der Besucher nicht mehr im Request ist (Queue-Worker), für das
  * Event braucht: Einwilligung, Geräte-Kennung und Klick-Kennungen. Wird einmal beim Bestellabschluss
  * als Custom Field der Bestellung gespeichert. Kein Name, keine E-Mail, keine Adresse. Nach dem
  * Versand (withSent) oder nach Ablauf der Aufbewahrungsfrist (withExpired, CleanupOrderContextTaskHandler)
@@ -113,9 +113,8 @@ final class OrderContext
     }
 
     /**
-     * Die Bestellung wurde in der Aufbewahrungsfrist nicht bezahlt: Geräte-, Browser-, IP- und Klick-Angaben
-     * werden gelöscht, Einwilligung, Nachweis und Zeitpunkt bleiben. Ein später doch noch eintreffendes
-     * „bezahlt“ sendet nichts mehr (isExpired).
+     * Die Bestellung wurde in der Aufbewahrungsfrist nicht gesendet: Geräte-, Browser-, IP- und Klick-Angaben
+     * werden gelöscht, Einwilligung, Nachweis und Zeitpunkt bleiben. Danach sendet der Serverweg nichts mehr (isExpired).
      */
     public function withExpired(int $now): self
     {

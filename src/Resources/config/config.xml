@@ -171,8 +171,8 @@
             <label lang="de-DE">Bestellung abgeschlossen, serverseitig (order complete)</label>
             <label lang="en-GB">Order completed, server side (order complete)</label>
             <defaultValue>true</defaultValue>
-            <helpText lang="de-DE">Sendet bei Zahlungsstatus „bezahlt“ über die Message Queue, nur mit gespeicherter Einwilligung. Braucht WSC_WALKEROS_COLLECTOR_URL und WSC_WALKEROS_PURCHASE_TOKEN in der Umgebung (.env.local).</helpText>
-            <helpText lang="en-GB">Sends when the payment status is "paid" through the message queue, only with stored consent. Needs WSC_WALKEROS_COLLECTOR_URL and WSC_WALKEROS_PURCHASE_TOKEN in the environment (.env.local).</helpText>
+            <helpText lang="de-DE">Sendet sofort beim Bestellabschluss (unabhängig vom Zahlungsstatus, auch bei Vorkasse und Rechnung) über die Message Queue, nur mit gespeicherter Einwilligung. Braucht WSC_WALKEROS_COLLECTOR_URL und WSC_WALKEROS_PURCHASE_TOKEN in der Umgebung (.env.local).</helpText>
+            <helpText lang="en-GB">Sends right when the order is placed (regardless of the payment status, also for prepayment and invoice) through the message queue, only with stored consent. Needs WSC_WALKEROS_COLLECTOR_URL and WSC_WALKEROS_PURCHASE_TOKEN in the environment (.env.local).</helpText>
         </input-field>
 
         <input-field type="bool">

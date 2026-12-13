@@ -77,7 +77,7 @@ Produktfelder (#4): `id` (Artikelnummer), `name`, `price` (Einzelpreis wie angez
 | `order_start` | `order start` | Bestätigungsseite beim Laden | `value`, `shipping`, `currency`, Positionen | JS | ✅ #6 |
 | `checkout_step` | `checkout step` | Versandart (`shipping`) bzw. Zahlart (`payment`) gewählt | `step`, `method` (Code), `value`, `currency`, Positionen | JS | ✅ #6 |
 | `order_complete` | `order complete` | Danke-Seite, einmal pro Bestellnummer und Browser | `id`, `value`, `tax`, `shipping`, `currency`, `coupon`, Positionen | JS | ✅ #6 |
-| `order_complete_server` | `order complete` | Zahlungsstatus „bezahlt" | wie oben, `id` als Text | Server | ✅ #6, Details unten |
+| `order_complete_server` | `order complete` | Bestellabschluss, sofort und unabhängig vom Zahlungsstatus (#10) | wie oben, `id` als Text, zusätzlich `discount` (Rabatt als Betrag) und je Position `category` (Hauptkategorie) | Server | ✅ #6, #10, Details unten |
 
 > Hinweis: Im Shopware-Checkout gibt es keine feste Trennung „erster Schritt / Zahlungsseite" wie in Sylius. Die
 > Zuordnung von `order start` und `checkout step` zu den Shopware-Seiten (Cart, Confirm, Finish) ist in Phase 3 festzulegen
@@ -118,17 +118,17 @@ blockiert oder gefälscht werden können. Der Ablauf:
    über den `ConsentReader` des Cookie-Plugins (ab 2026.11.7) und speichert sie mit Geräte-Kennung (`elbDeviceId`), Browser-String, IP
    und Klick-Kennungen (`_fbp`, `_fbc`, `_epik`, nur mit Marketing) als Custom Field `wsc_walkeros` an der Bestellung.
    Ohne Einwilligung (Analyse oder Marketing) wird nichts gespeichert und später nichts gesendet.
-2. **Zahlung „bezahlt“** (`state_machine.order_transaction.state_changed`, Eintritt in `paid`): `PaidSubscriber` reiht
-   `SendOrderComplete` in die Message Queue ein.
+2. **Sofort danach (#10):** Der Recorder reiht `SendOrderComplete` mit der Bestell-ID in die Message Queue ein, erst nach dem
+   Speichern des Kontexts. Der Zahlungsstatus spielt keine Rolle: Vorkasse und Rechnung zählen wie beim früheren Tag Manager sofort.
+   Ein Fehler beim Einreihen stört den Bestellabschluss nie.
 3. **Handler:** prüft Schalter, gespeicherte Einwilligung und `sentAt`, sendet `POST <Collector>/purchase` mit
    `Authorization: Bearer <Token>` und markiert die Bestellung als gesendet. Bei einer Antwort ohne 2xx wirft er, die Queue wiederholt.
    Nach dem Senden werden Geräte-Kennung, Browser-String, IP und Klick-Kennungen aus dem Custom Field gelöscht, Einwilligung,
    `consentId` und Zeitpunkt bleiben als Nachweis.
 4. **Aufräumen (Datensparsamkeit):** Die geplante Aufgabe `wsc_walkeros.cleanup_order_context` (täglich, Shopware-Scheduled-Task) löscht
-   dieselben Angaben aus Bestellungen, die nach **30 Tagen** weder gesendet noch bezahlt sind (abgebrochen, offen), und setzt `expiredAt`.
-   Einwilligung, `consentId` und Zeitpunkt bleiben. Trifft „bezahlt“ danach doch noch ein (etwa Vorkasse nach sechs Wochen), sendet der
-   Serverweg nichts mehr. Die Frist steht als `CleanupOrderContextTaskHandler::RETENTION_DAYS` im Code (keine Einstellung); sie ist
-   großzügig, weil Rechnung und Vorkasse Wochen brauchen können. Die Aufgabe läuft über den Scheduled-Task-Runner des Shops
+   dieselben Angaben aus Bestellungen, die nach **30 Tagen** nicht gesendet wurden (Collector oder Worker war so lange nicht verfügbar),
+   und setzt `expiredAt`. Einwilligung, `consentId` und Zeitpunkt bleiben. Danach sendet der Serverweg nichts mehr. Die Frist steht
+   als `CleanupOrderContextTaskHandler::RETENTION_DAYS` im Code (keine Einstellung). Die Aufgabe läuft über den Scheduled-Task-Runner des Shops
    (`messenger:consume` bzw. `scheduled-task:run`), nach Installation oder Update ist sie registriert.
 
 **Einrichtung:** `WSC_WALKEROS_COLLECTOR_URL` (Basisadresse, z. B. `https://collect.example.com`, https; http nur für localhost,

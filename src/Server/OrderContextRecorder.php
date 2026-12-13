@@ -20,12 +20,14 @@ use Shopware\Core\Framework\DataAbstractionLayer\EntityCollection;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Messenger\MessageBusInterface;
 use WSC\WSCPluginSWWalkerOS\Service\TaggingSettings;
 
 /**
- * Speichert beim Bestellabschluss, solange der Besucher noch im Request ist, was der Serverweg später braucht
- * (OrderContext, Custom Field der Bestellung). Ohne Einwilligung, ohne Serverweg oder ohne Collector-Angaben
- * passiert nichts. Fehler hier dürfen den Bestellabschluss nie stören.
+ * Speichert beim Bestellabschluss, solange der Besucher noch im Request ist, was der Serverweg braucht
+ * (OrderContext, Custom Field der Bestellung), und reiht danach den Versand von `order complete` ein. Der Kauf geht
+ * damit sofort beim Bestellabschluss raus, unabhängig vom Zahlungsstatus (Vorkasse, Rechnung). Ohne Einwilligung, ohne
+ * Serverweg oder ohne Collector-Angaben passiert nichts. Fehler hier dürfen den Bestellabschluss nie stören.
  */
 final class OrderContextRecorder implements EventSubscriberInterface
 {
@@ -38,6 +40,7 @@ final class OrderContextRecorder implements EventSubscriberInterface
         private readonly ConsentSource $consent,
         private readonly RequestStack $requestStack,
         private readonly EntityRepository $orderRepository,
+        private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -72,6 +75,15 @@ final class OrderContextRecorder implements EventSubscriberInterface
             ]], $event->getContext());
         } catch (\Throwable $exception) {
             $this->logger->error('walkerOS: order context could not be saved', ['order' => $event->getOrderId(), 'exception' => $exception->getMessage()]);
+
+            return;
+        }
+
+        // Queue the purchase right away; the context is saved at this point, the worker reads it later.
+        try {
+            $this->bus->dispatch(new SendOrderComplete($event->getOrderId()));
+        } catch (\Throwable $exception) {
+            $this->logger->error('walkerOS: order complete could not be queued', ['order' => $event->getOrderId(), 'exception' => $exception->getMessage()]);
         }
     }
 }

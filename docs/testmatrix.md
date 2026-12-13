@@ -47,7 +47,8 @@ Stand-Werte: **ok** = geprüft, **offen** = noch nicht geprüft, **Stack** = bra
 | `checkout_step` | Bestätigungsseite | Zahl-/Versandart wählen | `checkout step` mit `step`, `method` | ok (`elbLayer`, DDEV) |
 | `order_complete` | Danke-Seite | Bestellung abschicken, Seite neu laden | ein `order complete`, beim Neuladen keins | ok (`elbLayer`, DDEV); Gutschein (`coupon`) und Netto-Kundengruppe **offen** |
 | `order_complete_server` | Server | Zahlung „bezahlt“ | genau eine Anfrage `POST /purchase` mit Token, `id` als Text | ok (Mock-Collector, DDEV, Event von Hand ausgelöst); echter Weg über die `StateMachineRegistry` und Stack **offen** |
-| `order_complete_server` | Server | zweites „bezahlt“ | keine weitere Anfrage | ok (Mock-Collector, DDEV) |
+| `order_complete_server` | Server | zweites „bezahlt“ (nach #10 kein Auslöser mehr) | keine weitere Anfrage | ok (Unit-Test, `sentAt`) |
+| `order_complete_server` | Server | Bestellung aufgeben, Zahlungsstatus „offen“ (Vorkasse) | sofort genau eine Anfrage `POST /purchase`, `discount` und `category` im Event (#10) | ok (DDEV 2026-12-13, Gastbestellung 10065 per Store-API, Vorkasse `open`, Mock-Collector: ein `POST /purchase` mit Token, zweiter Worker-Lauf sendet nichts, Custom Field mit `sentAt` ohne Geräte-Kennung/IP); `discount`/`category` nur per Unit-Test; Live-Test projektleder.de **offen** |
 | `order_complete_server` | Server | Bestellung ohne Einwilligung | kein Custom Field, keine Anfrage | ok (DDEV) |
 | `order_complete_server` | Server | nach dem Senden | Geräte-Kennung, IP, Browser-String, Klick-Kennungen aus dem Custom Field gelöscht | ok (DDEV) |
 | `order_complete_server` | Server | Bestellung 40 Tage alt, nie bezahlt; Aufgabe `wsc_walkeros.cleanup_order_context` | Geräte-Kennung, IP, Browser-String, Klick-Kennungen gelöscht, Einwilligung bleibt, `expiredAt` gesetzt; 5 Tage alte und gesendete Bestellung unberührt; zweiter Lauf ändert nichts | ok (DDEV, `scheduled-task:run-single`) |

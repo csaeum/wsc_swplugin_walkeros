@@ -28,9 +28,9 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
  * Datensparsamkeit: Der Serverweg speichert Geräte-Kennung, IP, Browser-String und Klick-Kennungen an der
- * Bestellung, bis die Zahlung „bezahlt“ ist. Bestellungen, die nie bezahlt werden (abgebrochen, offen), würden
- * die Angaben sonst behalten. Nach RETENTION_DAYS werden sie gelöscht (OrderContext::withExpired). Die Frist
- * ist großzügig, weil Rechnung und Vorkasse oft Wochen bis zur Zahlung brauchen.
+ * Bestellung, bis das Event gesendet ist. Bestellungen, die nie gesendet werden (Collector oder Worker war lange
+ * nicht verfügbar), würden die Angaben sonst behalten. Nach RETENTION_DAYS werden sie gelöscht
+ * (OrderContext::withExpired).
  */
 #[AsMessageHandler(handles: CleanupOrderContextTask::class)]
 final class CleanupOrderContextTaskHandler extends ScheduledTaskHandler
@@ -63,7 +63,7 @@ final class CleanupOrderContextTaskHandler extends ScheduledTaskHandler
             return;
         }
 
-        // Ein Durchlauf pro Tag genügt: täglich fallen nur die nicht bezahlten Bestellungen eines Tages an.
+        // Ein Durchlauf pro Tag genügt: täglich fallen nur die nicht gesendeten Bestellungen eines Tages an.
         $context = Context::createCLIContext();
         $this->orderRepository->update($this->updates($ids, $now, $context), $context);
 

@@ -5,7 +5,7 @@ Storefront-Templates (Plugin-Blöcke) ── data-elb-Attribute
 Storefront-JS-Plugin ── elb() für Add/Remove-to-Cart
 Cookie-Plugin ── window.wscConsent ── walkeros-consent.js ── walker.js nach Einwilligung
 walker.js ── POST https://collect.example.com/collect ── walkerOS-Stack
-Subscriber (Zahlung „bezahlt") ── CollectorClient ── Collector (Serverweg, `order complete`)
+Bestellabschluss (`CheckoutOrderPlacedEvent`) ── Queue ── Collector (Serverweg, `order complete`)
 ```
 
 ## Grundsätze
@@ -29,7 +29,7 @@ Subscriber (Zahlung „bezahlt") ── CollectorClient ── Collector (Server
 | `Resources/views/storefront/**` | Block-Erweiterungen für Produkt, Listing, Warenkorb, Checkout, Danke-Seite |
 | `Resources/app/storefront/src/**` | JS-Plugin: Add/Remove-to-Cart (AJAX/Offcanvas) per `elb()` |
 | `Resources/public/walkeros-consent.js` | `elb`-Stub, Laden von `walker.js`, Consent-Weitergabe |
-| `Subscriber\OrderPaidSubscriber` | Zahlungsstatus „bezahlt" → Serverweg |
+| `Server\OrderContextRecorder` | Bestellabschluss → Kontext speichern und `SendOrderComplete` einreihen (Serverweg) |
 | `Service\CollectorClient` | POST an den Collector, Bestell-ID zur Deduplizierung |
 
 Namen sind Vorschläge und werden in Phase 1/2 festgelegt.

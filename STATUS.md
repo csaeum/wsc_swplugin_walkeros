@@ -5,14 +5,14 @@
 
 ## Aktueller Stand — 2026-12-09
 
-**Aktives Thema:** Released als `v2026-12-6` (Forgejo und GitHub, mit ZIP). Zuvor Abschluss vor dem ersten Release. Alle Phasen (#2–#8) und die Inhalts-Events (#9) sind auf `main` (PR #10–#20 und #24, jeweils lokal gemergt, weil die API-Merge-Anfrage 422 liefert; die PRs sind in Forgejo geschlossen, nicht „gemergt“). Es gibt nur noch den Branch `main`. Version in `composer.json`: `2026.12.6`, Tag `v2026-12-6` (`v2026-12-5` blieb ohne Release).
+**Aktives Thema:** Release `v2026-12-7`: Serverweg sendet `order complete` sofort beim Bestellabschluss statt bei „bezahlt“ (#10), mit `discount` und Positions-`category`. Offen: Live-Test auf projektleder.de (Worker, `.env.local`, `taggingEnabled`, siehe #11). Davor released als `v2026-12-6` (Forgejo und GitHub, mit ZIP). Zuvor Abschluss vor dem ersten Release. Alle Phasen (#2–#8) und die Inhalts-Events (#9) sind auf `main` (PR #10–#20 und #24, jeweils lokal gemergt, weil die API-Merge-Anfrage 422 liefert; die PRs sind in Forgejo geschlossen, nicht „gemergt“). Es gibt nur noch den Branch `main`. Version in `composer.json`: `2026.12.6`, Tag `v2026-12-6` (`v2026-12-5` blieb ohne Release).
 
 **Umfang:**
 - Loader `walker.js` nach Einwilligung (`walkeros-consent.js`, `window.wscConsent`), Schalter pro Verkaufskanal und je Ereignis (Standard: aus).
 - Tagging: `data-elbglobals`, `product view`, `list view`, `search view`, `product click` (nur Klick auf einen Link der Box, Marker `data-wsc-elb-click`).
 - Storefront-JS `walkeros-cart.js`: `product add/remove`, `cart view`, `cart checkout`, `order start` (einmal je Warenkorb und Sitzung), `checkout step`, `order complete` (einmal je Bestellnummer). `elb()` immer in Objektform, wenn Produkte verschachtelt sind (walker.js 4.9).
 - Inhalts-Events (#9, PR #20): `file download`, `link outbound`, `contact click`, `accordion toggle`, `page scroll_*`, `page engaged_*`, `video *`, `form submit`, `newsletter signup` (Skripte `walkeros-content.js`, `walkeros-video.js`, je Event ein Schalter) und `user data` (`walkeros-userdata.js`, SHA-256, Opt-in, nur Marketing-Einwilligung). Nicht umgesetzt: `share/cta/teaser`-Regeln des Sulu-Themes. Nur mit Testelementen im Browser geprüft.
-- Serverweg: `order complete` bei „bezahlt“ über die Message Queue an `<Collector>/purchase`; Kontext als Custom Field `wsc_walkeros`, Aufräumen nach 30 Tagen (`wsc_walkeros.cleanup_order_context`, täglich).
+- Serverweg: `order complete` sofort beim Bestellabschluss (#10, unabhängig vom Zahlungsstatus) über die Message Queue an `<Collector>/purchase`, mit `discount` und Positions-`category`; Kontext als Custom Field `wsc_walkeros`, Aufräumen nach 30 Tagen (`wsc_walkeros.cleanup_order_context`, täglich).
 - Datenschutz: Seiten mit Geheimnis in der URL laden weder `walker.js` noch das Warenkorb-Skript.
 - Qualität: CI mit `php`, `js`, `sicherheit`, `build-release`; PHPUnit (116 Tests), PHPStan Level 8, php-cs-fixer, Node-Tests (40).
 

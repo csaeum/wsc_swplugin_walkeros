@@ -14,6 +14,10 @@ declare(strict_types=1);
 namespace WSC\WSCPluginSWWalkerOS\Tests\Unit\Server;
 
 use PHPUnit\Framework\TestCase;
+use Shopware\Core\Content\Category\CategoryEntity;
+use Shopware\Core\Content\Product\ProductEntity;
+use Shopware\Core\Content\Seo\MainCategory\MainCategoryCollection;
+use Shopware\Core\Content\Seo\MainCategory\MainCategoryEntity;
 use WSC\WSCPluginSWWalkerOS\Server\OrderContext;
 use WSC\WSCPluginSWWalkerOS\Server\ServerEventBuilder;
 
@@ -32,11 +36,40 @@ class ServerEventBuilderTest extends TestCase
 
         static::assertNotNull($event);
         static::assertSame('order complete', $event['name']);
-        static::assertSame(['id' => '10000', 'value' => 9.9, 'tax' => 1.58, 'shipping' => 0.0, 'currency' => 'EUR', 'coupon' => 'SOMMER'], $event['data']);
+        static::assertSame(['id' => '10000', 'value' => 9.9, 'tax' => 1.58, 'shipping' => 0.0, 'currency' => 'EUR', 'coupon' => 'SOMMER', 'discount' => 1.0], $event['data']);
         static::assertCount(1, $event['nested']);
         static::assertSame(['id' => 'WSC-DEMO-005', 'name' => 'Käse "Bergblick" & Co; it\'s', 'price' => 9.9, 'quantity' => 1, 'currency' => 'EUR'], $event['nested'][0]['data']);
         static::assertSame('server', $event['trigger']);
         static::assertSame(1700000000000, $event['timestamp']);
+    }
+
+    public function testNoDiscountWithoutPromotionAndCategoryOnlyFromTheMainCategoryOfTheChannel(): void
+    {
+        static::assertArrayNotHasKey('discount', (new ServerEventBuilder())->build(OrderFixture::order(), $this->context(true, false), false, false, 1)['data'] ?? []);
+
+        $order = OrderFixture::order();
+        $other = new MainCategoryEntity();
+        $other->setUniqueIdentifier('main-1');
+        $other->setSalesChannelId('sc-other');
+        $otherCategory = new CategoryEntity();
+        $otherCategory->setUniqueIdentifier('cat-1');
+        $otherCategory->setName('Andere');
+        $other->setCategory($otherCategory);
+        $own = new MainCategoryEntity();
+        $own->setUniqueIdentifier('main-2');
+        $own->setSalesChannelId('sc-1');
+        $category = new CategoryEntity();
+        $category->setUniqueIdentifier('cat-2');
+        $category->setName('Lenkradleder');
+        $own->setCategory($category);
+        $product = new ProductEntity();
+        $product->setUniqueIdentifier('product-1');
+        $product->setMainCategories(new MainCategoryCollection([$other, $own]));
+        $order->getLineItems()?->first()?->setProduct($product);
+
+        $event = (new ServerEventBuilder())->build($order, $this->context(true, false), false, false, 1);
+
+        static::assertSame('Lenkradleder', $event['nested'][0]['data']['category'] ?? null);
     }
 
     public function testVariantIsTheProductNumberAndMissingOptionsAreLeftOut(): void
