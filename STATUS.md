@@ -3,9 +3,9 @@
 > Beschreibt immer nur den **aktuellen Moment**. Geschichte steht in Git und in den Issues.
 > Hintergrund: `Projekt.md`, Pipeline: `CICD-Actions.md`, Event-Katalog: `docs/events.md`, Testmatrix: `docs/testmatrix.md`.
 
-## Aktueller Stand — 2026-12-09
+## Aktueller Stand — 2026-12-13
 
-**Aktives Thema:** Release `v2026-12-7`: Serverweg sendet `order complete` sofort beim Bestellabschluss statt bei „bezahlt“ (#10), mit `discount` und Positions-`category`. Offen: Live-Test auf projektleder.de (Worker, `.env.local`, `taggingEnabled`, siehe #11). Davor released als `v2026-12-6` (Forgejo und GitHub, mit ZIP). Zuvor Abschluss vor dem ersten Release. Alle Phasen (#2–#8) und die Inhalts-Events (#9) sind auf `main` (PR #10–#20 und #24, jeweils lokal gemergt, weil die API-Merge-Anfrage 422 liefert; die PRs sind in Forgejo geschlossen, nicht „gemergt“). Es gibt nur noch den Branch `main`. Version in `composer.json`: `2026.12.6`, Tag `v2026-12-6` (`v2026-12-5` blieb ohne Release).
+**Aktives Thema:** Release `v2026-12-8`: Serverweg mit Plugin-Feldern `serverCollectorUrl`/`serverPurchaseToken` statt `.env.local` (#13) und `source.url` im Event (der Stack wählt damit die Matomo-Site). Live-Test projektleder.de am 2026-12-13 bestanden: Bestellung B-111859 mit Gutschein, Versand und Steuer vollständig in Matomo Site 6 (#11). Davor `v2026-12-7` (#10, sofort beim Bestellabschluss, `discount`, Positions-`category`).
 
 **Umfang:**
 - Loader `walker.js` nach Einwilligung (`walkeros-consent.js`, `window.wscConsent`), Schalter pro Verkaufskanal und je Ereignis (Standard: aus).
@@ -30,6 +30,8 @@
 
 ## Stolperfallen
 
+- Serverweg: Ohne `source.url` im Event verwirft der Stack den Kauf stumm (keine Matomo-Site auflösbar). Die Adresse kommt aus der Anfrage beim Bestellabschluss (`OrderContext::siteUrl`) und muss zu `MATOMO_SITES` im Stack passen (Schema und Host, ohne `www`, wenn dort so eingetragen).
+- Positions-`category` kommt nur aus der Hauptkategorie des Verkaufskanals. Im Shop projektleder.de gibt es keine Hauptkategorien, deshalb ist `itemCategory` in Matomo leer (Produkte haben normale Kategorien).
 - `system:config:set` ohne `--json` speichert `"false"` als Text, und `getBool()` macht daraus `true` (siehe `docs/setup.md`).
 - `wsc_swplugin_datalayerga4matomo` nicht gleichzeitig aktiv lassen (Doppelbelieferung).
 - Bestell-`id` muss ein Nicht-Ziffern-Zeichen enthalten, sonst macht `walker.js` eine Zahl daraus (nur über DOM-Attribute, die JS-Route behält Strings).

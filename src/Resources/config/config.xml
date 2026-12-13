@@ -171,8 +171,26 @@
             <label lang="de-DE">Bestellung abgeschlossen, serverseitig (order complete)</label>
             <label lang="en-GB">Order completed, server side (order complete)</label>
             <defaultValue>true</defaultValue>
-            <helpText lang="de-DE">Sendet sofort beim Bestellabschluss (unabhängig vom Zahlungsstatus, auch bei Vorkasse und Rechnung) über die Message Queue, nur mit gespeicherter Einwilligung. Braucht WSC_WALKEROS_COLLECTOR_URL und WSC_WALKEROS_PURCHASE_TOKEN in der Umgebung (.env.local).</helpText>
-            <helpText lang="en-GB">Sends right when the order is placed (regardless of the payment status, also for prepayment and invoice) through the message queue, only with stored consent. Needs WSC_WALKEROS_COLLECTOR_URL and WSC_WALKEROS_PURCHASE_TOKEN in the environment (.env.local).</helpText>
+            <helpText lang="de-DE">Sendet sofort beim Bestellabschluss (unabhängig vom Zahlungsstatus, auch bei Vorkasse und Rechnung) über die Message Queue, nur mit gespeicherter Einwilligung. Braucht die Felder „Serverweg: Adresse des Collectors“ (oder walker.js-Adresse) und „Serverweg: Purchase-Token“.</helpText>
+            <helpText lang="en-GB">Sends right when the order is placed (regardless of the payment status, also for prepayment and invoice) through the message queue, only with stored consent. Needs the fields "Server path: collector URL" (or the walker.js URL) and "Server path: purchase token".</helpText>
+        </input-field>
+
+        <input-field type="text">
+            <name>serverCollectorUrl</name>
+            <label lang="de-DE">Serverweg: Adresse des Collectors</label>
+            <label lang="en-GB">Server path: collector URL</label>
+            <placeholder lang="de-DE">https://collect.example.com</placeholder>
+            <placeholder lang="en-GB">https://collect.example.com</placeholder>
+            <helpText lang="de-DE">Basisadresse des Collectors, ohne /purchase (https; http nur für localhost, *.test, *.ddev.site). Leer: es wird die Adresse von walker.js verwendet (gleicher Host).</helpText>
+            <helpText lang="en-GB">Base URL of the collector, without /purchase (https; http only for localhost, *.test, *.ddev.site). Empty: the host of the walker.js URL is used.</helpText>
+        </input-field>
+
+        <input-field type="password">
+            <name>serverPurchaseToken</name>
+            <label lang="de-DE">Serverweg: Purchase-Token</label>
+            <label lang="en-GB">Server path: purchase token</label>
+            <helpText lang="de-DE">Derselbe Wert wie PURCHASE_TOKEN im walkerOS-Stack. Ohne Token sendet der Serverweg nichts. Leer: Rückfall auf die Umgebungsvariable WSC_WALKEROS_PURCHASE_TOKEN.</helpText>
+            <helpText lang="en-GB">Same value as PURCHASE_TOKEN in the walkerOS stack. Without a token the server path sends nothing. Empty: falls back to the environment variable WSC_WALKEROS_PURCHASE_TOKEN.</helpText>
         </input-field>
 
         <input-field type="bool">

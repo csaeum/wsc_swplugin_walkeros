@@ -26,7 +26,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use WSC\WSCPluginSWWalkerOS\Server\CollectorConfig;
+use WSC\WSCPluginSWWalkerOS\Server\CollectorConfigProvider;
 use WSC\WSCPluginSWWalkerOS\Server\ConsentSource;
 use WSC\WSCPluginSWWalkerOS\Server\OrderContextRecorder;
 use WSC\WSCPluginSWWalkerOS\Server\SendOrderComplete;
@@ -86,12 +86,14 @@ class OrderContextRecorderTest extends TestCase
         }
         $this->bus = $this->createMock(MessageBusInterface::class);
 
+        $settings = new TaggingSettings($config);
+
         $stack = new RequestStack();
         $stack->push(Request::create('https://shop.example.com/checkout/order', 'POST'));
 
         return new OrderContextRecorder(
-            new TaggingSettings($config),
-            $configured ? new CollectorConfig('https://collect.example.com', 'secret') : new CollectorConfig(),
+            $settings,
+            new CollectorConfigProvider($config, $settings, $configured ? 'https://collect.example.com' : '', $configured ? 'secret' : ''),
             $source,
             $stack,
             $this->orderRepository,

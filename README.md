@@ -31,7 +31,7 @@ Administration → Erweiterungen → Meine Erweiterungen → *WSC | WalkerOS* �
 überschreibbar. **Standardmäßig ist alles aus**: ohne Konfiguration bleibt das HTML unverändert.
 
 Geplante Einstellungen: Tagging an/aus, Adresse von `walker.js`, je Event ein Schalter, Collector-Adresse und
-Token für den Serverweg (aus `.env.local`), Enhanced Conversions (Opt-in).
+Token für den Serverweg (Plugin-Feld, Rückfall `.env.local`), Enhanced Conversions (Opt-in).
 
 ## Datenschutz
 

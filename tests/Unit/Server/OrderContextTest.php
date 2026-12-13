@@ -24,7 +24,7 @@ class OrderContextTest extends TestCase
 
     private function request(): Request
     {
-        $request = Request::create('/checkout/order', 'POST', [], [
+        $request = Request::create('https://shop.example.com/checkout/order', 'POST', [], [
             'elbDeviceId' => 'dev-123',
             '_fbp' => 'fb.1.123.456',
             '_fbc' => 'fb.1.123.abc',
@@ -44,6 +44,24 @@ class OrderContextTest extends TestCase
         static::assertSame('fb.1.123.456', $context->fbp);
         static::assertSame('ep.1', $context->epik);
         static::assertSame('c-1', $context->consentId);
+    }
+
+    public function testSiteUrlIsTheOriginOfTheRequest(): void
+    {
+        $context = OrderContext::fromRequest($this->request(), ['analytics' => true, 'marketing' => false, 'consentId' => null, 'consentTimestamp' => null], 1000);
+
+        static::assertSame('https://shop.example.com', $context->siteUrl);
+        static::assertSame('https://shop.example.com', OrderContext::fromArray($context->toArray())?->siteUrl);
+    }
+
+    public function testInvalidStoredSiteUrlIsIgnored(): void
+    {
+        $base = ['analytics' => true, 'marketing' => false, 'createdAt' => 1];
+
+        static::assertNull(OrderContext::fromArray($base + ['siteUrl' => 'javascript:alert(1)'])?->siteUrl);
+        static::assertNull(OrderContext::fromArray($base + ['siteUrl' => 'https://user:pw@shop.example.com'])?->siteUrl);
+        static::assertNull(OrderContext::fromArray($base + ['siteUrl' => 'kein-url'])?->siteUrl);
+        static::assertSame('https://shop.example.com:8443', OrderContext::fromArray($base + ['siteUrl' => 'https://Shop.Example.com:8443/pfad?x=1'])?->siteUrl);
     }
 
     public function testAnalyticsOnlyDropsClickIdentifiers(): void
@@ -82,7 +100,7 @@ class OrderContextTest extends TestCase
         $context = OrderContext::fromRequest($this->request(), ['analytics' => true, 'marketing' => true, 'consentId' => 'c-1', 'consentTimestamp' => 't'], 1000);
         $sent = $context->withSent(2000)->toArray();
 
-        static::assertSame(['analytics' => true, 'marketing' => true, 'consentId' => 'c-1', 'consentTimestamp' => 't', 'createdAt' => 1000, 'sentAt' => 2000], $sent);
+        static::assertSame(['analytics' => true, 'marketing' => true, 'consentId' => 'c-1', 'consentTimestamp' => 't', 'createdAt' => 1000, 'sentAt' => 2000, 'siteUrl' => 'https://shop.example.com'], $sent);
         static::assertTrue(OrderContext::fromArray($sent)?->isSent() ?? false);
     }
 
