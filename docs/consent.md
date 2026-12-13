@@ -47,7 +47,7 @@ Fehlt `window.wscConsent`, warnt das Skript in der Konsole und lädt nichts.
 
 ## Serverweg (#6)
 
-Der Serverweg (`order complete` bei „bezahlt“) hat im Backend keinen Browser-Consent. Das Plugin liest den Stand deshalb **beim
+Der Serverweg (`order complete` sofort beim Bestellabschluss) hat im Backend keinen Browser-Consent. Das Plugin liest den Stand deshalb **beim
 Bestellabschluss**, solange der Besucher noch im Request ist, über den `ConsentReader` des Cookie-Plugins (ab 2026.11.7, siehe dessen
 `docs/php-api.md`) und speichert ihn als Custom Field `wsc_walkeros` an der Bestellung. Dieselbe Regel wie im Browser: Analyse = Kategorie
 `analytics` und Dienst `walkeros` nicht abgewählt, Marketing = Kategorie `marketing`. Ohne Entscheidung, ohne beides oder ohne Cookie-Plugin

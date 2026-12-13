@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace WSC\WSCPluginSWWalkerOS\Server;
 
+use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemEntity;
 use Shopware\Core\Checkout\Order\OrderEntity;
+use Shopware\Core\Content\Category\CategoryEntity;
 
 /**
  * Baut das Server-Event `order complete` im Format des walkerOS-Collectors. Die Felder sind dieselben wie
@@ -37,11 +39,16 @@ final class ServerEventBuilder
 
         $nested = [];
         $coupon = null;
+        $discount = 0.0;
         foreach ($order->getLineItems() ?? [] as $item) {
             $payload = $item->getPayload() ?? [];
             if ('promotion' === $item->getType() && null === $coupon && \is_string($payload['code'] ?? null)) {
                 $coupon = $payload['code'];
             }
+            if (\in_array($item->getType(), ['promotion', 'discount'], true)) {
+                $discount += max(0.0, -($item->getUnitPrice() * $item->getQuantity()));
+            }
+
             if ('product' !== $item->getType()) {
                 continue;
             }
@@ -54,6 +61,7 @@ final class ServerEventBuilder
                     'quantity' => $item->getQuantity(),
                     'currency' => $currency,
                     'variant' => $this->variantOf($payload),
+                    'category' => $this->categoryOf($item, $order->getSalesChannelId()),
                 ]),
                 'nested' => [],
                 'context' => new \stdClass(),
@@ -87,6 +95,7 @@ final class ServerEventBuilder
                 'shipping' => round($order->getShippingCosts()->getTotalPrice(), 2),
                 'currency' => $currency,
                 'coupon' => $coupon,
+                'discount' => $discount > 0.0 ? round($discount, 2) : null,
             ]),
             'nested' => $nested,
             'context' => new \stdClass(),
@@ -119,6 +128,27 @@ final class ServerEventBuilder
         $code = $order->getLanguage()?->getLocale()?->getCode();
 
         return \is_string($code) && 1 === preg_match('/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,4})?$/', $code) ? $code : null;
+    }
+
+    /**
+     * Name of the main category of the product in the sales channel of the order (the same value Matomo shows as the
+     * item category). Null when the product has none or was deleted since the order.
+     */
+    private function categoryOf(OrderLineItemEntity $item, string $salesChannelId): ?string
+    {
+        foreach ($item->getProduct()?->getMainCategories() ?? [] as $main) {
+            if ($main->getSalesChannelId() !== $salesChannelId) {
+                continue;
+            }
+
+            // getVars() only holds loaded properties, so a category that was not loaded gives null instead of an error
+            $category = $main->getVars()['category'] ?? null;
+            $name = $category instanceof CategoryEntity ? ($category->getTranslated()['name'] ?? $category->getName()) : null;
+
+            return \is_string($name) && '' !== $name ? $name : null;
+        }
+
+        return null;
     }
 
     /**

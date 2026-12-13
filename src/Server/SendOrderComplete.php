@@ -16,11 +16,11 @@ namespace WSC\WSCPluginSWWalkerOS\Server;
 use Shopware\Core\Framework\MessageQueue\AsyncMessageInterface;
 
 /**
- * Auftrag an die Message Queue: das Event `order complete` für die Zahlung (order_transaction) senden.
+ * Auftrag an die Message Queue: das Event `order complete` für die Bestellung senden.
  */
 final class SendOrderComplete implements AsyncMessageInterface
 {
-    public function __construct(public readonly string $orderTransactionId)
+    public function __construct(public readonly string $orderId)
     {
     }
 }

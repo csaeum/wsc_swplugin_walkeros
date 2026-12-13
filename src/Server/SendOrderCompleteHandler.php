@@ -14,8 +14,6 @@ declare(strict_types=1);
 namespace WSC\WSCPluginSWWalkerOS\Server;
 
 use Psr\Log\LoggerInterface;
-use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
-use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
 use Shopware\Core\Checkout\Order\OrderCollection;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -26,18 +24,17 @@ use WSC\WSCPluginSWWalkerOS\Service\TaggingSettings;
 
 /**
  * Sendet `order complete` an den Collector (Pfad /purchase, Bearer-Token). Einmal pro Bestellung (sentAt),
- * nur mit gespeicherter Einwilligung, nur bei „bezahlt“. Antwortet der Collector nicht mit 2xx, wirft der
+ * nur mit gespeicherter Einwilligung, sofort nach dem Bestellabschluss (unabhängig vom Zahlungsstatus, damit Vorkasse
+ * und Rechnung nicht erst Tage später zählen). Antwortet der Collector nicht mit 2xx, wirft der
  * Handler, und die Message Queue versucht es erneut. Das Token steht nie in Logs.
  */
 #[AsMessageHandler]
 final class SendOrderCompleteHandler
 {
     /**
-     * @param EntityRepository<OrderTransactionCollection> $transactionRepository
      * @param EntityRepository<OrderCollection> $orderRepository
      */
     public function __construct(
-        private readonly EntityRepository $transactionRepository,
         private readonly EntityRepository $orderRepository,
         private readonly TaggingSettings $settings,
         private readonly CollectorConfig $collector,
@@ -56,11 +53,10 @@ final class SendOrderCompleteHandler
         }
 
         $context = Context::createCLIContext();
-        $criteria = new Criteria([$message->orderTransactionId]);
-        $criteria->addAssociations(['stateMachineState', 'order.lineItems', 'order.currency', 'order.language.locale']);
-        $transaction = $this->transactionRepository->search($criteria, $context)->getEntities()->first();
-        $order = $transaction?->getOrder();
-        if (null === $transaction || null === $order || OrderTransactionStates::STATE_PAID !== $transaction->getStateMachineState()?->getTechnicalName()) {
+        $criteria = new Criteria([$message->orderId]);
+        $criteria->addAssociations(['lineItems.product.mainCategories.category', 'currency', 'language.locale']);
+        $order = $this->orderRepository->search($criteria, $context)->getEntities()->first();
+        if (null === $order) {
             return;
         }
 

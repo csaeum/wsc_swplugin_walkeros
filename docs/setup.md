@@ -71,9 +71,9 @@ Der Serverweg braucht `WSC_WALKEROS_COLLECTOR_URL` und `WSC_WALKEROS_PURCHASE_TO
 1. Mock-Collector in `/tmp` des Web-Containers: `php -S 127.0.0.1:9099 /tmp/mock.php` (schreibt Methode, Pfad, `Authorization` und Body in eine Logdatei).
 2. Zweiter Shop-Server mit den Variablen: `WSC_WALKEROS_COLLECTOR_URL=http://127.0.0.1:9099 WSC_WALKEROS_PURCHASE_TOKEN=test HTTPS=on php -S 127.0.0.1:8081 -t public public/index.php`,
    Anfragen mit `Host: sw6-plugin.ddev.site`. Gast-Bestellung per `curl` mit Cookies `cc_cookie` (gültige Revision aus `/cookie-consent/config`) und `elbDeviceId`.
-3. Zahlung in der DB auf `paid` setzen und das State-Event auslösen (die `StateMachineRegistry` ist im Container privat), dann
+3. Bestellung aufgeben (das Einreihen passiert beim Bestellabschluss, ein Zahlungsstatus ist nicht nötig), dann
    `WSC_…=… bin/console messenger:consume async --limit=15 --time-limit=20`.
-4. Im Log des Mock-Collectors steht genau eine Anfrage `POST /purchase`; ein zweites „bezahlt“ sendet nicht erneut; eine Bestellung ohne `cc_cookie` hat kein Custom Field.
+4. Im Log des Mock-Collectors steht genau eine Anfrage `POST /purchase`; ein erneutes Abarbeiten derselben Bestellung sendet nicht erneut; eine Bestellung ohne `cc_cookie` hat kein Custom Field.
 
 Mit `pkill -f` im Container wäre die eigene Shell betroffen: Prozesse über `ps` und `kill <pid>` beenden.
 

@@ -12,7 +12,7 @@
 - Tagging: `data-elbglobals`, `product view`, `list view`, `search view`, `product click` (nur Klick auf einen Link der Box, Marker `data-wsc-elb-click`).
 - Storefront-JS `walkeros-cart.js`: `product add/remove`, `cart view`, `cart checkout`, `order start` (einmal je Warenkorb und Sitzung), `checkout step`, `order complete` (einmal je Bestellnummer). `elb()` immer in Objektform, wenn Produkte verschachtelt sind (walker.js 4.9).
 - Inhalts-Events (#9, PR #20): `file download`, `link outbound`, `contact click`, `accordion toggle`, `page scroll_*`, `page engaged_*`, `video *`, `form submit`, `newsletter signup` (Skripte `walkeros-content.js`, `walkeros-video.js`, je Event ein Schalter) und `user data` (`walkeros-userdata.js`, SHA-256, Opt-in, nur Marketing-Einwilligung). Nicht umgesetzt: `share/cta/teaser`-Regeln des Sulu-Themes. Nur mit Testelementen im Browser geprüft.
-- Serverweg: `order complete` bei „bezahlt“ über die Message Queue an `<Collector>/purchase`; Kontext als Custom Field `wsc_walkeros`, Aufräumen nach 30 Tagen (`wsc_walkeros.cleanup_order_context`, täglich).
+- Serverweg: `order complete` sofort beim Bestellabschluss (#10, unabhängig vom Zahlungsstatus) über die Message Queue an `<Collector>/purchase`, mit `discount` und Positions-`category`; Kontext als Custom Field `wsc_walkeros`, Aufräumen nach 30 Tagen (`wsc_walkeros.cleanup_order_context`, täglich).
 - Datenschutz: Seiten mit Geheimnis in der URL laden weder `walker.js` noch das Warenkorb-Skript.
 - Qualität: CI mit `php`, `js`, `sicherheit`, `build-release`; PHPUnit (116 Tests), PHPStan Level 8, php-cs-fixer, Node-Tests (40).
 

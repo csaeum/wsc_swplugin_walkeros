@@ -46,7 +46,7 @@ Storefront-Templates (Plugin-Blöcke) ── data-elb-Attribute (Produkt, Listin
 Storefront-JS-Plugin ── elb() für Add/Remove-to-Cart und Interaktionen (Video, Scroll, …)
 Cookie-Plugin ── window.wscConsent ── Glue-Skript dieses Plugins ── walker.js nach Einwilligung
 walker.js ── POST https://collect.example.com/collect ── walkerOS-Stack ── GA4, Matomo, Meta, Pinterest, …
-Subscriber (Zahlungsstatus „bezahlt“) ── Serverweg: order complete ── Collector
+Bestellabschluss (`CheckoutOrderPlacedEvent`) ── Serverweg: order complete ── Collector
 ```
 
 ---
@@ -121,7 +121,7 @@ Felder; Abweichungen werden dort entschieden). Schema von walkerOS: **Entität +
 | `checkout_begin` | `cart checkout` | Klick „Zur Kasse" | Twig-Attribut |
 | `order_start` | `order start` | erster Checkout-Schritt beim Laden | Twig-Attribut |
 | `checkout_step` | `checkout step` | Versandart gewählt (`shipping`) / Zahlart gewählt (`payment`) | Twig-Attribut |
-| `order_complete` | `order complete` | Danke-Seite, **einmal pro Bestellung**; zusätzlich serverseitig bei „bezahlt" | Twig-Attribut + Serverweg |
+| `order_complete` | `order complete` | Danke-Seite, **einmal pro Bestellung**; zusätzlich serverseitig sofort beim Bestellabschluss (unabhängig vom Zahlungsstatus) | Twig-Attribut + Serverweg |
 
 Felder, Typen und Zuordnung zu GA4/Meta/Pinterest: siehe Sulu-`docs/events.md`, Abschnitt
 „Shop-Events". Wichtigste Regeln: Beträge als Zahl mit Punkt, **brutto**, keine Cent;

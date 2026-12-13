@@ -16,7 +16,7 @@ namespace WSC\WSCPluginSWWalkerOS\Server;
 use Shopware\Core\Framework\MessageQueue\ScheduledTask\ScheduledTask;
 
 /**
- * Täglich: löscht Geräte-, Browser-, IP- und Klick-Angaben aus Bestellungen, die nie auf „bezahlt“ gingen
+ * Täglich: löscht Geräte-, Browser-, IP- und Klick-Angaben aus Bestellungen, die nie gesendet wurden
  * (siehe CleanupOrderContextTaskHandler).
  */
 class CleanupOrderContextTask extends ScheduledTask
