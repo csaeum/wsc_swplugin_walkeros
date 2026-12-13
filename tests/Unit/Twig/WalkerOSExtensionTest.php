@@ -15,13 +15,18 @@ namespace WSC\WSCPluginSWWalkerOS\Tests\Unit\Twig;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Shopware\Core\Content\Product\ProductEntity;
+use Shopware\Core\Framework\Context;
 use Shopware\Core\PlatformRequest;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Shopware\Core\System\SalesChannel\SalesChannelEntity;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use WSC\WSCPluginSWWalkerOS\Account\PendingAccountEvents;
+use WSC\WSCPluginSWWalkerOS\Service\StorefrontProductCategories;
 use WSC\WSCPluginSWWalkerOS\Service\TaggingSettings;
 use WSC\WSCPluginSWWalkerOS\Tagging\AttributeBuilder;
 use WSC\WSCPluginSWWalkerOS\Twig\WalkerOSExtension;
@@ -51,6 +56,85 @@ class WalkerOSExtensionTest extends TestCase
             $logger ?? $this->createMock(LoggerInterface::class),
             $pending ?? new PendingAccountEvents(new RequestStack()),
         );
+    }
+
+    private function categoryExtension(bool $enabled, ?StorefrontProductCategories $categories, bool $withContext = true): WalkerOSExtension
+    {
+        $config = $this->createMock(SystemConfigService::class);
+        $config->method('getBool')->willReturn($enabled);
+
+        $stack = new RequestStack();
+        $request = new Request();
+        $request->attributes->set(PlatformRequest::ATTRIBUTE_SALES_CHANNEL_ID, 'sc-1');
+        if ($withContext) {
+            $channel = new SalesChannelEntity();
+            $channel->setUniqueIdentifier('sc-1');
+            $channel->setNavigationCategoryId('nav-1');
+            $context = $this->createMock(SalesChannelContext::class);
+            $context->method('getSalesChannelId')->willReturn('sc-1');
+            $context->method('getSalesChannel')->willReturn($channel);
+            $context->method('getContext')->willReturn(Context::createDefaultContext());
+            $request->attributes->set(PlatformRequest::ATTRIBUTE_SALES_CHANNEL_CONTEXT_OBJECT, $context);
+        }
+        $stack->push($request);
+
+        return new WalkerOSExtension(new TaggingSettings($config), $stack, new AttributeBuilder(), $this->createMock(LoggerInterface::class), new PendingAccountEvents(new RequestStack()), $categories);
+    }
+
+    public function testCategoryOfAProductPassesIdsAndChannelToTheService(): void
+    {
+        $product = new ProductEntity();
+        $product->setUniqueIdentifier('p-1');
+        $product->setId('p-1');
+        $product->setParentId('parent-1');
+        $product->setCategoryIds(['c-1', 'c-2']);
+
+        $service = $this->createMock(StorefrontProductCategories::class);
+        $service->expects(static::once())->method('nameOf')
+            ->with('p-1', 'parent-1', ['c-1', 'c-2'], 'sc-1', 'nav-1', static::isInstanceOf(Context::class))
+            ->willReturn('Zubehör');
+
+        static::assertSame('Zubehör', $this->categoryExtension(true, $service)->category($product));
+    }
+
+    public function testCategoryOfALineItemReadsTheIdsFromThePayload(): void
+    {
+        $item = new class () {
+            /** @return array<string, mixed> */
+            public function getPayload(): array
+            {
+                return ['productId' => 'p-9', 'parentId' => null, 'categoryIds' => ['c-9', 5]];
+            }
+        };
+
+        $service = $this->createMock(StorefrontProductCategories::class);
+        $service->expects(static::once())->method('nameOf')->with('p-9', null, ['c-9'], 'sc-1', 'nav-1', static::anything())->willReturn('Leder');
+
+        static::assertSame('Leder', $this->categoryExtension(true, $service)->category($item));
+    }
+
+    public function testCategoryIsNullWithoutTaggingContextOrUsableSubject(): void
+    {
+        $service = $this->createMock(StorefrontProductCategories::class);
+        $service->expects(static::never())->method('nameOf');
+        $product = new ProductEntity();
+        $product->setUniqueIdentifier('p-1');
+
+        static::assertNull($this->categoryExtension(false, $service)->category($product));
+        static::assertNull($this->categoryExtension(true, $service, false)->category($product));
+        static::assertNull($this->categoryExtension(true, $service)->category('kein Produkt'));
+        static::assertNull($this->categoryExtension(true, null)->category($product));
+    }
+
+    public function testCategoryFailureNeverBreaksTheTemplate(): void
+    {
+        $product = new ProductEntity();
+        $product->setUniqueIdentifier('p-1');
+        $product->setId('p-1');
+        $service = $this->createMock(StorefrontProductCategories::class);
+        $service->method('nameOf')->willThrowException(new \RuntimeException('db down'));
+
+        static::assertNull($this->categoryExtension(true, $service)->category($product));
     }
 
     public function testUsesSalesChannelOfTheRequest(): void
@@ -104,7 +188,7 @@ class WalkerOSExtensionTest extends TestCase
         $names = array_map(static fn ($f) => $f->getName(), $this->extension(false)->getFunctions());
 
         static::assertSame(
-            ['wsc_elb_walker_url', 'wsc_elb_page_type', 'wsc_elb_globals', 'wsc_elb_event', 'wsc_elb_content_events', 'wsc_elb_value', 'wsc_elb_globals_value', 'wsc_elb_context', 'wsc_elb_entity', 'wsc_elb_action', 'wsc_elb_account'],
+            ['wsc_elb_walker_url', 'wsc_elb_page_type', 'wsc_elb_globals', 'wsc_elb_event', 'wsc_elb_content_events', 'wsc_elb_value', 'wsc_elb_globals_value', 'wsc_elb_context', 'wsc_elb_entity', 'wsc_elb_action', 'wsc_elb_category', 'wsc_elb_account'],
             $names,
         );
     }

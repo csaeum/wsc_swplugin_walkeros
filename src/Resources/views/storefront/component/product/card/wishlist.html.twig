@@ -15,6 +15,7 @@
             price: (product.calculatedPrices.count > 0 ? product.calculatedPrices.first.unitPrice : product.calculatedPrice.unitPrice),
             currency: context.currency.isoCode,
             brand: product.manufacturer.translated.name,
+            category: wsc_elb_category(product),
             variant: wscVariant ?: null
         }|json_encode }}"></span>
     {% endif %}

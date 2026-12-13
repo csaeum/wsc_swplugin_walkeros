@@ -173,6 +173,9 @@ Lokale Prüfungen vorab: PHPUnit 115 Tests, PHPStan Level 8, php-cs-fixer, Node-
 | Überschreibung pro Verkaufskanal | Einstellung des Kanals gewinnt | **offen** (nur Konsole/DB) |
 | Serverweg ohne Collector-Adresse und Token (Felder und Umgebung leer) | nichts gespeichert, nichts gesendet | ok (Unit-Tests) |
 | Position ohne Hauptkategorie, Variante mit Kategorien am Elternprodukt (#17) | `category` = zugewiesene Kategorie mit kleinster Ebene („Jewelry, Shoes & Kids“, Ebene 4 von 4/5/6) | ok (DDEV 2026-12-13, Bestellung 10070) |
+| Browser-Marker mit `category` (#18): Startseite, Produktseite | alle 9 Produktboxen der Startseite (auch die Variante) haben `category` im `data-wsc-elb-click`, die Produktseite im `view`-Marker und im `add`-Marker | ok (DDEV 2026-12-13, Tagging kurz eingeschaltet) |
+| Kategoriebaum je Seitenaufruf nur einmal laden (#18) | 25 Produkte lösen je eine Abfrage für Baum und Hauptkategorien aus | ok (Unit-Test) |
+| Browser-Events mit `category` im Live-Shop, Matomo `itemCategory` bei view, Impression, Klick, add und Bestellung (#18) | je Event dieselbe Kategorie wie im Serverweg | **offen** (nach Release im Live-Shop) |
 | Serverweg mit den Plugin-Feldern `serverCollectorUrl`/`serverPurchaseToken`, ohne Umgebungsvariablen (#13) | Bestellung 10066 (Vorkasse `open`): ein `POST /purchase` mit `Bearer <Feldwert>` nach dem Abarbeiten der Queue | ok (DDEV 2026-12-13, Mock-Collector) |
 
 ## Datenschutz-Check (Stand 2026-11-30)

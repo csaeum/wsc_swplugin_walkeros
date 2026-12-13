@@ -34,6 +34,7 @@
             price: (wscProduct.calculatedPrices.count > 0 ? wscProduct.calculatedPrices.first.unitPrice : wscProduct.calculatedPrice.unitPrice),
             currency: context.currency.isoCode,
             brand: wscProduct.manufacturer.translated.name,
+            category: wsc_elb_category(wscProduct),
             variant: wscVariant ?: null
         }) }}" data-elbaction="load:view"></div>
     {% endif %}
