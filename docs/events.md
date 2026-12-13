@@ -158,7 +158,7 @@ Keine personenbezogenen Daten (keine E-Mail, Namen, Adressen, Kundennummern, Gut
 | Produkt: `name` | Produktname (Übersetzung der Kontextsprache) |
 | Produkt: `price` | Einzelpreis brutto |
 | Produkt: `variant` | Code der Variante (ihre Produktnummer, gleich `id`), nur wenn das Produkt Optionen hat; bei `product view`, `click`, `add`, `remove`, `cart view`, `order *` und im Serverweg |
-| Produkt: `category` | Hauptkategorie des Kanals, sonst die zugewiesene Kategorie mit der kleinsten Ebene (bei gleicher Ebene nach Name), bei Varianten die des Elternprodukts (#17) |
+| Produkt: `category` | Hauptkategorie des Kanals, sonst die zugewiesene Kategorie mit der kleinsten Ebene (bei gleicher Ebene nach Name), bei Varianten die des Elternprodukts (#17). Dieselbe Regel gilt im Browser (#18): `product view`, `product click`, `product impression`, `add to cart`, `product remove`, `cart view`/`cart checkout`, `wishlist` und `order complete` tragen `category`. Quelle ist der Dienst `ProductCategoryResolver`; die Storefront lädt den Kategoriebaum des Kanals einmal je Seitenaufruf (`StorefrontProductCategories`, Twig-Funktion `wsc_elb_category`), keine Abfrage je Produktbox. Ohne passende Kategorie fehlt das Feld |
 | Produkt: `quantity` / `position` | Menge / Platz im Listing ab 1 |
 | Bestellung: `id` | Bestellnummer (muss ein Nicht-Ziffern-Zeichen enthalten) |
 | `value`, `tax`, `shipping` | Bestellsumme, Steuer, Versandkosten |

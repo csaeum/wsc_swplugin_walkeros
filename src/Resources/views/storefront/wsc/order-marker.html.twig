@@ -31,6 +31,7 @@
             price: item.unitPrice ?? item.price.unitPrice,
             quantity: item.quantity,
             currency: wscCurrency,
+            category: wsc_elb_category(item),
             variant: wscVariant ?: null
         }]) %}
     {% elseif item.type == 'promotion' and wscCoupon is null %}

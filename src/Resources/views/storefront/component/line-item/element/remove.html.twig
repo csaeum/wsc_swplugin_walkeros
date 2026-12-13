@@ -11,6 +11,7 @@
             price: lineItem.price.unitPrice,
             quantity: lineItem.quantity,
             currency: context.currency.isoCode,
+            category: wsc_elb_category(lineItem),
             variant: wscVariant ?: null
         }|json_encode }}">
     {% endif %}

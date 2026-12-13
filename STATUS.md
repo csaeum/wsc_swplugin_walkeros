@@ -5,7 +5,7 @@
 
 ## Aktueller Stand — 2026-12-13
 
-**Aktives Thema:** Release `v2026-12-9`: Positions-`category` im Serverweg mit Rückfall auf die zugewiesene Kategorie (#17), live bestätigt mit B-111860 (`itemCategory` gefüllt). Offen: Browser-Events senden noch keine Produkt-`category` (#18), doppelte `product impression` auf der Startseite (#15). Davor `v2026-12-8`: Plugin-Felder für Collector-Adresse und Token (#13), `source.url` im Event.
+**Aktives Thema:** Release `v2026-12-10`: Browser-Events tragen `category` (#18; Dienste `ProductCategoryResolver`, `StorefrontProductCategories`, Twig-Funktion `wsc_elb_category`), im DDEV geprüft, Live-Test in Matomo nach der Installation offen. In Matomo wirkt sie über `ec_items` bei `cart view`; die Matomo-Produktansicht mit `_pk*` ist Stack #11. Davor `v2026-12-9`: Positions-`category` im Serverweg mit Rückfall auf die zugewiesene Kategorie (#17), live bestätigt mit B-111860 (`itemCategory` gefüllt). Offen: doppelte `product impression` auf der Startseite (#15, im Live-Shop steht der Wrapper doppelt im HTML, lokal nicht). Davor `v2026-12-8`: Plugin-Felder für Collector-Adresse und Token (#13), `source.url` im Event.
 
 **Umfang:**
 - Loader `walker.js` nach Einwilligung (`walkeros-consent.js`, `window.wscConsent`), Schalter pro Verkaufskanal und je Ereignis (Standard: aus).
@@ -32,6 +32,7 @@
 
 - Serverweg: Ohne `source.url` im Event verwirft der Stack den Kauf stumm (keine Matomo-Site auflösbar). Die Adresse kommt aus der Anfrage beim Bestellabschluss (`OrderContext::siteUrl`) und muss zu `MATOMO_SITES` im Stack passen (Schema und Host, ohne `www`, wenn dort so eingetragen).
 - Positions-`category` (#17): Hauptkategorie des Kanals, sonst zugewiesene Kategorie im Navigationsbaum (kleinste Ebene, dann Name). Varianten erben die Kategorien des Elternprodukts nur, weil der Handler `setConsiderInheritance(true)` setzt; die Assoziation `parent` lässt sich im Order-Kriterium nicht laden. Im Shop projektleder.de gibt es keine Hauptkategorien.
+- Browser-`category` (#18): Der Kategoriebaum des Kanals wird je Seitenaufruf einmal geladen (Obergrenze 2000 Kategorien), plus einmal die Hauptkategorien des Kanals. Bei einem sehr großen Baum prüfen, ob das auf nicht gecachten Seiten spürbar ist.
 - `system:config:set` ohne `--json` speichert `"false"` als Text, und `getBool()` macht daraus `true` (siehe `docs/setup.md`).
 - `wsc_swplugin_datalayerga4matomo` nicht gleichzeitig aktiv lassen (Doppelbelieferung).
 - Bestell-`id` muss ein Nicht-Ziffern-Zeichen enthalten, sonst macht `walker.js` eine Zahl daraus (nur über DOM-Attribute, die JS-Route behält Strings).

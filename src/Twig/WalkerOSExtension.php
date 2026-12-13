@@ -14,11 +14,14 @@ declare(strict_types=1);
 namespace WSC\WSCPluginSWWalkerOS\Twig;
 
 use Psr\Log\LoggerInterface;
+use Shopware\Core\Content\Product\ProductEntity;
 use Shopware\Core\PlatformRequest;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use WSC\WSCPluginSWWalkerOS\Account\PendingAccountEvents;
+use WSC\WSCPluginSWWalkerOS\Service\StorefrontProductCategories;
 use WSC\WSCPluginSWWalkerOS\Service\TaggingSettings;
 use WSC\WSCPluginSWWalkerOS\Tagging\AttributeBuilder;
 use WSC\WSCPluginSWWalkerOS\Tagging\PageType;
@@ -36,6 +39,7 @@ class WalkerOSExtension extends AbstractExtension
         private readonly AttributeBuilder $attributes,
         private readonly LoggerInterface $logger,
         private readonly PendingAccountEvents $account,
+        private readonly ?StorefrontProductCategories $categories = null,
     ) {
     }
 
@@ -52,6 +56,7 @@ class WalkerOSExtension extends AbstractExtension
             new TwigFunction('wsc_elb_context', $this->context(...), ['is_safe' => ['html']]),
             new TwigFunction('wsc_elb_entity', $this->entity(...), ['is_safe' => ['html']]),
             new TwigFunction('wsc_elb_action', $this->action(...), ['is_safe' => ['html']]),
+            new TwigFunction('wsc_elb_category', $this->category(...)),
             new TwigFunction('wsc_elb_account', $this->accountMarkers(...), ['is_safe' => ['html']]),
         ];
     }
@@ -145,6 +150,54 @@ class WalkerOSExtension extends AbstractExtension
         }
 
         return $html;
+    }
+
+    /**
+     * Category name of a product box, line item or order item for the product markers (#18), same rule as the server
+     * event. Takes a product or a line item (its payload holds the product id and the category ids). Null when
+     * tagging is off, there is no sales channel context or no category fits; never throws into the template.
+     */
+    public function category(mixed $subject): ?string
+    {
+        if (null === $this->categories || !$this->settings->isEnabled($this->salesChannelId())) {
+            return null;
+        }
+        $context = $this->requestStack->getCurrentRequest()?->attributes->get(PlatformRequest::ATTRIBUTE_SALES_CHANNEL_CONTEXT_OBJECT);
+        if (!$context instanceof SalesChannelContext) {
+            return null;
+        }
+
+        if ($subject instanceof ProductEntity) {
+            $productId = $subject->getId();
+            $parentId = $subject->getParentId();
+            $categoryIds = $subject->getCategoryIds() ?? [];
+        } elseif (\is_object($subject) && method_exists($subject, 'getPayload')) {
+            $payload = $subject->getPayload();
+            $payload = \is_array($payload) ? $payload : [];
+            $productId = $payload['productId'] ?? null;
+            $parentId = $payload['parentId'] ?? null;
+            $categoryIds = $payload['categoryIds'] ?? [];
+        } else {
+            return null;
+        }
+        if (!\is_string($productId) || '' === $productId || !\is_array($categoryIds)) {
+            return null;
+        }
+
+        try {
+            return $this->categories->nameOf(
+                $productId,
+                \is_string($parentId) ? $parentId : null,
+                array_values(array_filter($categoryIds, '\is_string')),
+                $context->getSalesChannelId(),
+                $context->getSalesChannel()->getNavigationCategoryId(),
+                $context->getContext(),
+            );
+        } catch (\Throwable $e) {
+            $this->logger->warning('WSC WalkerOS: Kategorie nicht ermittelt. ' . $e->getMessage());
+
+            return null;
+        }
     }
 
     public function action(string $actions): string

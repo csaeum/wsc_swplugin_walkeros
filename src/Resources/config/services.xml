@@ -22,6 +22,7 @@
             <argument type="service" id="WSC\WSCPluginSWWalkerOS\Tagging\AttributeBuilder"/>
             <argument type="service" id="logger"/>
             <argument type="service" id="WSC\WSCPluginSWWalkerOS\Account\PendingAccountEvents"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\StorefrontProductCategories"/>
             <tag name="twig.extension"/>
         </service>
 
@@ -47,7 +48,17 @@
             <argument type="service" id="WSC\WSCPluginSWCookieOrestBida\Service\Consent\ConsentReader" on-invalid="null"/>
         </service>
 
-        <service id="WSC\WSCPluginSWWalkerOS\Server\ServerEventBuilder"/>
+        <service id="WSC\WSCPluginSWWalkerOS\Service\ProductCategoryResolver"/>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Service\StorefrontProductCategories">
+            <argument type="service" id="category.repository"/>
+            <argument type="service" id="main_category.repository"/>
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\ProductCategoryResolver"/>
+        </service>
+
+        <service id="WSC\WSCPluginSWWalkerOS\Server\ServerEventBuilder">
+            <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\ProductCategoryResolver"/>
+        </service>
 
         <service id="WSC\WSCPluginSWWalkerOS\Server\OrderContextRecorder">
             <argument type="service" id="WSC\WSCPluginSWWalkerOS\Service\TaggingSettings"/>
