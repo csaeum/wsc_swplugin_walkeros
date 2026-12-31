@@ -30,6 +30,8 @@ bin/console cache:clear
 Administration → Erweiterungen → Meine Erweiterungen → *WSC | WalkerOS* → Konfigurieren, pro Verkaufskanal
 überschreibbar. **Standardmäßig ist alles aus**: ohne Konfiguration bleibt das HTML unverändert.
 
+GA4: je Verkaufskanal ein Feld „GA4-Mess-ID“; GA4 läuft nur nach Einwilligung in Analyse (`docs/consent.md`).
+
 Geplante Einstellungen: Tagging an/aus, Adresse von `walker.js`, je Event ein Schalter, Collector-Adresse und
 Token für den Serverweg (Plugin-Feld, Rückfall `.env.local`), Enhanced Conversions (Opt-in).
 

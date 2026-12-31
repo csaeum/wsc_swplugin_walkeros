@@ -47,6 +47,7 @@ class WalkerOSExtension extends AbstractExtension
     {
         return [
             new TwigFunction('wsc_elb_walker_url', $this->walkerUrl(...)),
+            new TwigFunction('wsc_elb_ga4_id', $this->ga4MeasurementId(...)),
             new TwigFunction('wsc_elb_page_type', PageType::fromRoute(...)),
             new TwigFunction('wsc_elb_globals', $this->globals(...), ['is_safe' => ['html']]),
             new TwigFunction('wsc_elb_event', $this->eventEnabled(...)),
@@ -77,6 +78,14 @@ class WalkerOSExtension extends AbstractExtension
         }
 
         return $this->settings->walkerUrl($this->salesChannelId()) ?? '';
+    }
+
+    /**
+     * GA4-Mess-ID für den aktuellen Verkaufskanal, leer wenn GA4 nicht bedient wird.
+     */
+    public function ga4MeasurementId(): string
+    {
+        return $this->settings->ga4MeasurementId($this->salesChannelId()) ?? '';
     }
 
     /**

@@ -17,7 +17,8 @@ Das Cookie-Plugin kennt dieses Plugin nicht.
 analytics = categories.analytics && services.walkeros !== false
 marketing = categories.marketing
 walker.js laden bei: analytics || marketing
-elb('walker consent', { analytics, marketing })  bei jeder Änderung, auch beim Widerruf
+ga4 = analytics && gültige Mess-ID && services.googleanalytics4 !== false
+elb('walker consent', { analytics, marketing, ga4 })  bei jeder Änderung, auch beim Widerruf
 ```
 
 | Zustand | `walker.js` | Consent an walkerOS |
@@ -29,6 +30,20 @@ elb('walker consent', { analytics, marketing })  bei jeder Änderung, auch beim 
 
 `!== false` statt `=== true`: Fehlt der Dienst im Banner (Dienst im Verkaufskanal nicht zugeordnet), entscheidet die Kategorie,
 mit Warnung in der Konsole.
+
+## GA4
+
+Je Verkaufskanal gibt es das Feld „GA4-Mess-ID“ (`ga4MeasurementId`, Form `G-` plus 4 bis 20 Großbuchstaben oder Ziffern).
+Ist eine gültige ID gesetzt, steht sie als `data-ga4` am Loader, und `walkeros-consent.js` hängt sie als `?ga4=…` an die
+`walker.js`-Adresse. Der Stack (`analytics-walkeros`, nginx) setzt sie in das Skript ein. Das GA4-Ziel läuft nur mit dem
+Schlüssel `ga4`:
+
+- Analyse nach der Regel oben (Kategorie `analytics`, Dienst `walkeros` nicht abgewählt),
+- Dienst „Google Analytics 4“ (`googleanalytics4`) nicht abgewählt,
+- gültige Mess-ID.
+
+Fehlt der Dienst `googleanalytics4` im Banner, entscheidet die Analyse-Regel. Der Dienst zählt nur hier, anders als im
+Sulu-Bundle. Ohne ID oder ohne `ga4` wird `gtag.js` nicht geladen. GA4 sendet der Browser direkt an Google, nicht der Stack.
 
 ## Ablauf (umgesetzt, #8)
 
@@ -43,7 +58,7 @@ mit Warnung in der Konsole.
 
 Fehlt `window.wscConsent`, warnt das Skript in der Konsole und lädt nichts.
 
-**Noch nicht enthalten** (Sulu hat es, kommt mit eigenen Issues): GA4-Mess-ID, Pixel-IDs, Klick-Cookies, Scroll-Marker, Video- und User-Data-Skripte.
+**Noch nicht enthalten** (Sulu hat es, kommt mit eigenen Issues): Pixel-IDs, Klick-Cookies, Scroll-Marker, Video- und User-Data-Skripte.
 
 ## Serverweg (#6)
 

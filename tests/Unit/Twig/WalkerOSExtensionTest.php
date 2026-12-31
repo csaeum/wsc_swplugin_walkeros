@@ -180,6 +180,7 @@ class WalkerOSExtensionTest extends TestCase
         );
 
         static::assertSame('', $extension->walkerUrl());
+        static::assertSame('', $extension->ga4MeasurementId());
         static::assertSame('', $extension->globals(['language' => 'de-DE']));
     }
 
@@ -188,7 +189,7 @@ class WalkerOSExtensionTest extends TestCase
         $names = array_map(static fn ($f) => $f->getName(), $this->extension(false)->getFunctions());
 
         static::assertSame(
-            ['wsc_elb_walker_url', 'wsc_elb_page_type', 'wsc_elb_globals', 'wsc_elb_event', 'wsc_elb_content_events', 'wsc_elb_value', 'wsc_elb_globals_value', 'wsc_elb_context', 'wsc_elb_entity', 'wsc_elb_action', 'wsc_elb_category', 'wsc_elb_account'],
+            ['wsc_elb_walker_url', 'wsc_elb_ga4_id', 'wsc_elb_page_type', 'wsc_elb_globals', 'wsc_elb_event', 'wsc_elb_content_events', 'wsc_elb_value', 'wsc_elb_globals_value', 'wsc_elb_context', 'wsc_elb_entity', 'wsc_elb_action', 'wsc_elb_category', 'wsc_elb_account'],
             $names,
         );
     }
