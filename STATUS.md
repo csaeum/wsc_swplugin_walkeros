@@ -18,7 +18,8 @@
 
 **Echtlauf 2026-11-30** (lokaler Stack, echte `walker.js` 4.9, Meta-/Pinterest-Attrappen, Matomo): Page, Liste, Produkt, Warenkorb, Checkout, Bestellung, Consent und Widerruf, Serverweg, Netto-Kundengruppe, Gutschein. Ergebnisse und Fehler (Produkte gingen bei `elb()` verloren, `order start` mehrfach, `product click` beim Klick auf „In den Warenkorb“) stehen in `docs/testmatrix.md`; alle sind behoben.
 
-**GA4 (Release `v2026-12-14`):** Feld „GA4-Mess-ID“ und Einwilligungsschlüssel `ga4` (`docs/consent.md`, „GA4“).
+**GA4 (Release `v2026-12-15`):** `v2026-12-14` sendet bei aktivem Google Consent Mode nichts (`gtag('js')` fehlte). GA4 immer mit Consent Mode an testen.
+Feld „GA4-Mess-ID“ und Einwilligungsschlüssel `ga4` (`docs/consent.md`, „GA4“).
 Offen: Prüfung der Ereignisse in der DebugView mit echter Test-Property.
 
 **Nächster Schritt:**

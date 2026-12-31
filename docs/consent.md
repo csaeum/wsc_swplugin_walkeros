@@ -35,7 +35,10 @@ mit Warnung in der Konsole.
 
 Je Verkaufskanal gibt es das Feld „GA4-Mess-ID“ (`ga4MeasurementId`, Form `G-` plus 4 bis 20 Großbuchstaben oder Ziffern).
 Ist eine gültige ID gesetzt, steht sie als `data-ga4` am Loader, und `walkeros-consent.js` hängt sie als `?ga4=…` an die
-`walker.js`-Adresse. Der Stack (`analytics-walkeros`, nginx) setzt sie in das Skript ein. Das GA4-Ziel läuft nur mit dem
+`walker.js`-Adresse. Der Stack (`analytics-walkeros`, nginx) setzt sie in das Skript ein.
+Beim Laden legt der Loader außerdem `gtag('js', …)` in den `dataLayer`: walkerOS lässt den Befehl weg, wenn
+`window.gtag` schon existiert (Google Consent Mode im Cookie-Plugin), und ohne ihn hält `gtag.js` alle Ereignisse
+zurück. **GA4 deshalb immer mit eingeschaltetem Consent Mode testen.** Das GA4-Ziel läuft nur mit dem
 Schlüssel `ga4`:
 
 - Analyse nach der Regel oben (Kategorie `analytics`, Dienst `walkeros` nicht abgewählt),
