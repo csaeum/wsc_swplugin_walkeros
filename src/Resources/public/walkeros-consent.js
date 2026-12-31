@@ -22,7 +22,9 @@
  *
  * GA4: a measurement ID in data-ga4 is appended to the walker.js address as ?ga4= (the stack puts it
  * into the script). The key "ga4" switches the GA4 target on: analytics consent, a valid ID and the
- * service "googleanalytics4" not deselected in the banner.
+ * service "googleanalytics4" not deselected in the banner. With a valid ID the loader also queues
+ * gtag('js', date): walkerOS skips it if window.gtag already exists (Google Consent Mode), and gtag.js
+ * holds back every hit until it has seen that command.
  */
 (function (root) {
     'use strict';
@@ -71,6 +73,15 @@
         }
 
         return url + (url.indexOf('?') === -1 ? '?' : '&') + 'ga4=' + encodeURIComponent(id);
+    }
+
+    // Only queues the command, nothing is sent before gtag.js is loaded. gtag.js reads the arguments
+    // object, an array would be ignored.
+    function startGtag() {
+        root.dataLayer = root.dataLayer || [];
+        (function () {
+            root.dataLayer.push(arguments);
+        })('js', new Date());
     }
 
     function addScript(src) {
@@ -122,6 +133,9 @@
                 return;
             }
             loaded = true;
+            if (hasGa4) {
+                startGtag();
+            }
             addScript(walkerUrl);
         });
     }

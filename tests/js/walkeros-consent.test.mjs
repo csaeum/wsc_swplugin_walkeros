@@ -31,13 +31,15 @@ test('decide: Marketing allein reicht, Analyse zaehlt nur mit Dienst', () => {
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 /** Fuehrt das Skript in einem Fake-Browser aus und liefert dessen Spuren. */
-function run({ wscConsent, walker = 'https://collect.example.com/walker.js', ga4 = null }) {
+function run({ wscConsent, walker = 'https://collect.example.com/walker.js', ga4 = null, dataLayer, gtag }) {
     const calls = [];
     const added = [];
     const warnings = [];
     const win = {
         console: { warn: (m) => warnings.push(m) },
         wscConsent,
+        dataLayer,
+        gtag,
         document: {
             currentScript: { getAttribute: (n) => ({ 'data-walker': walker, 'data-ga4': ga4 })[n] ?? null },
             createElement: () => ({}),
@@ -146,4 +148,34 @@ test('GA4: ohne oder mit ungueltiger ID bleibt die Adresse unveraendert und ga4 
 
 test('GA4: haengt an vorhandene Parameter an', () => {
     assert.equal(withGa4('/walker.js?v=1', 'G-WSCTEST01'), '/walker.js?v=1&ga4=G-WSCTEST01');
+});
+
+/** gtag.js wertet nur arguments-Objekte aus, keine Arrays. */
+const commands = (win) => Array.from(win.dataLayer ?? [], (c) => [Object.prototype.toString.call(c), c[0]]);
+
+test('GA4: gtag("js") geht vor walker.js in den dataLayer, auch wenn ein Consent-Mode-Skript gtag schon angelegt hat', () => {
+    const dataLayer = [['consent', 'default']];
+    const a = api();
+    const r = run({ wscConsent: a, ga4: 'G-WSCTEST01', dataLayer, gtag: () => {} });
+    a.send(state({ analytics: true }));
+    a.send(state({ analytics: true }));
+    assert.deepEqual(commands(r.win), [['[object Array]', 'consent'], ['[object Arguments]', 'js']], 'genau einmal, vorhandene Eintraege bleiben');
+    assert.equal(Object.prototype.toString.call(r.win.dataLayer[1][1]), '[object Date]');
+    assert.equal(r.added.length, 1);
+});
+
+test('GA4: gtag("js") steht schon beim Laden mit Marketing da, damit eine spaetere Analyse-Einwilligung wirkt', () => {
+    const a = api();
+    const r = run({ wscConsent: a, ga4: 'G-WSCTEST01' });
+    a.send(state({ marketing: true }));
+    assert.deepEqual(commands(r.win), [['[object Arguments]', 'js']]);
+});
+
+test('GA4: ohne Einwilligung oder ohne gueltige ID bleibt der dataLayer unberuehrt', () => {
+    for (const [ga4, categories] of [['G-WSCTEST01', {}], [null, { analytics: true }], ['UA-12345-1', { analytics: true }]]) {
+        const a = api();
+        const r = run({ wscConsent: a, ga4 });
+        a.send(state(categories));
+        assert.equal(r.win.dataLayer, undefined, String(ga4));
+    }
 });
