@@ -18,8 +18,8 @@
 
 **Echtlauf 2026-11-30** (lokaler Stack, echte `walker.js` 4.9, Meta-/Pinterest-Attrappen, Matomo): Page, Liste, Produkt, Warenkorb, Checkout, Bestellung, Consent und Widerruf, Serverweg, Netto-Kundengruppe, Gutschein. Ergebnisse und Fehler (Produkte gingen bei `elb()` verloren, `order start` mehrfach, `product click` beim Klick auf „In den Warenkorb“) stehen in `docs/testmatrix.md`; alle sind behoben.
 
-**Branch `feature/ga4-measurement-id`:** Feld „GA4-Mess-ID“ und Einwilligungsschlüssel `ga4` (`docs/consent.md`, „GA4“).
-Noch nicht in `main`. Offen: Prüfung der Ereignisse in der DebugView mit echter Test-Property.
+**GA4 (Release `v2026-12-14`):** Feld „GA4-Mess-ID“ und Einwilligungsschlüssel `ga4` (`docs/consent.md`, „GA4“).
+Offen: Prüfung der Ereignisse in der DebugView mit echter Test-Property.
 
 **Nächster Schritt:**
 1. Entschieden (2026-12-02): kein `product impression` (nur `list view`, `product click`), alle Inhalts-Events mit `user data` gehasht als Opt-in, Query in `page view` im Stack lösen (Docker-Stacks #28).
