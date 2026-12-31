@@ -11,7 +11,8 @@
 
     {% set wscWalkerUrl = wsc_elb_walker_url() %}
     {% if wscWalkerUrl %}
-        <script defer src="{{ asset('bundles/wscpluginswwalkeros/walkeros-consent.js') }}" data-walker="{{ wscWalkerUrl }}"></script>
+        {% set wscGa4Id = wsc_elb_ga4_id() %}
+        <script defer src="{{ asset('bundles/wscpluginswwalkeros/walkeros-consent.js') }}" data-walker="{{ wscWalkerUrl }}"{% if wscGa4Id %} data-ga4="{{ wscGa4Id }}"{% endif %}></script>
         <script defer src="{{ asset('bundles/wscpluginswwalkeros/walkeros-cart.js') }}"></script>
         {% set wscContentEvents = wsc_elb_content_events() %}
         {% if wscContentEvents %}

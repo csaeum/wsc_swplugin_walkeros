@@ -25,6 +25,16 @@
             <helpText lang="de-DE">Absolute http(s)-Adresse oder absoluter Pfad. Das Skript wird erst nach Einwilligung (Analyse oder Marketing) geladen. Leer oder ungültig: es wird nichts geladen.</helpText>
             <helpText lang="en-GB">Absolute http(s) URL or absolute path. The script is only loaded after consent (analytics or marketing). Empty or invalid: nothing is loaded.</helpText>
         </input-field>
+
+        <input-field type="text">
+            <name>ga4MeasurementId</name>
+            <label lang="de-DE">GA4-Mess-ID</label>
+            <label lang="en-GB">GA4 measurement ID</label>
+            <placeholder lang="de-DE">G-XXXXXXXXXX</placeholder>
+            <placeholder lang="en-GB">G-XXXXXXXXXX</placeholder>
+            <helpText lang="de-DE">Pro Verkaufskanal. Leer oder ungültig: GA4 wird nicht bedient. GA4 läuft nur nach Einwilligung in Analyse und nur, wenn der Dienst „Google Analytics 4“ im Banner nicht abgewählt ist. Voraussetzung ist ein walkerOS-Stack, der die ID in walker.js einsetzt.</helpText>
+            <helpText lang="en-GB">Per sales channel. Empty or invalid: GA4 is not served. GA4 only runs after consent to analytics and only if the service "Google Analytics 4" is not deselected in the banner. Requires a walkerOS stack that puts the ID into walker.js.</helpText>
+        </input-field>
     </card>
 
     <card>

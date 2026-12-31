@@ -69,6 +69,28 @@ class TaggingSettingsTest extends TestCase
         }
     }
 
+    public function testGa4MeasurementIdPerSalesChannel(): void
+    {
+        $config = $this->createMock(SystemConfigService::class);
+        $config->method('getBool')->willReturn(true);
+        $config->method('getString')
+            ->with('WSCPluginSWWalkerOS.config.ga4MeasurementId', 'sc')
+            ->willReturn(' g-abcd1234 ');
+
+        static::assertSame('G-ABCD1234', (new TaggingSettings($config))->ga4MeasurementId('sc'));
+    }
+
+    public function testGa4MeasurementIdIsNullWhenInvalidOrTaggingOff(): void
+    {
+        foreach ([[true, ''], [true, 'UA-1'], [false, 'G-ABCD1234']] as [$enabled, $value]) {
+            $config = $this->createMock(SystemConfigService::class);
+            $config->method('getBool')->willReturn($enabled);
+            $config->method('getString')->willReturn($value);
+
+            static::assertNull((new TaggingSettings($config))->ga4MeasurementId('sc'), $value);
+        }
+    }
+
     public function testEventNeedsTaggingAndDefaultsToOn(): void
     {
         $config = $this->createMock(SystemConfigService::class);

@@ -43,6 +43,17 @@ ddev exec bin/console system:config:set --json WSCPluginSWWalkerOS.config.taggin
 
 Die Administration speichert echte Booleans, dort tritt das Problem nicht auf.
 
+## GA4
+
+```bash
+ddev exec bin/console system:config:set --json WSCPluginSWWalkerOS.config.ga4MeasurementId '"G-WSCTEST01"'
+ddev exec bin/console cache:clear
+```
+
+Im Banner müssen der Dienst `walkeros` und, wenn er einzeln abwählbar sein soll, `googleanalytics4` dem Verkaufskanal
+zugeordnet sein. Prüfen: `walker.js` wird mit `?ga4=…` geladen, nach Zustimmung in Analyse gehen Anfragen an Google.
+Ein GTM darf an dieselbe GA4-Property nur senden, was walkerOS nicht sendet (auch kein eigenes `page_view`).
+
 ## Loader im Browser prüfen (ohne echten Collector)
 
 Als `walker.js`-Adresse eine vorhandene Datei eintragen (z. B. `/bundles/wscpluginswwalkeros/walkeros-consent.js`) und im

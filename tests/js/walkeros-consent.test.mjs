@@ -14,24 +14,24 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const FILE = new URL('../../src/Resources/public/walkeros-consent.js', import.meta.url);
-const { decide } = createRequire(import.meta.url)(FILE.pathname);
+const { decide, withGa4 } = createRequire(import.meta.url)(FILE.pathname);
 
 const state = (categories, services = {}) => ({ categories, services });
 
 test('decide: Marketing allein reicht, Analyse zaehlt nur mit Dienst', () => {
-    assert.deepEqual(decide(state({ marketing: true })), { analytics: false, marketing: true, serviceMissing: true });
+    assert.deepEqual(decide(state({ marketing: true })), { analytics: false, marketing: true, ga4: false, serviceMissing: true });
     assert.equal(decide(state({ analytics: true }, { walkeros: true })).analytics, true);
     assert.equal(decide(state({ analytics: true }, { walkeros: false })).analytics, false);
     assert.equal(decide(state({ analytics: true })).analytics, true, 'fehlender Dienst blockiert nicht');
     assert.equal(decide(state({ analytics: true })).serviceMissing, true);
-    assert.deepEqual(decide(null), { analytics: false, marketing: false, serviceMissing: true });
+    assert.deepEqual(decide(null), { analytics: false, marketing: false, ga4: false, serviceMissing: true });
 });
 
 /** Objekte aus dem vm-Kontext haben einen anderen Prototyp, strikte Vergleiche brauchen eine Kopie. */
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 /** Fuehrt das Skript in einem Fake-Browser aus und liefert dessen Spuren. */
-function run({ wscConsent, walker = 'https://collect.example.com/walker.js' }) {
+function run({ wscConsent, walker = 'https://collect.example.com/walker.js', ga4 = null }) {
     const calls = [];
     const added = [];
     const warnings = [];
@@ -39,7 +39,7 @@ function run({ wscConsent, walker = 'https://collect.example.com/walker.js' }) {
         console: { warn: (m) => warnings.push(m) },
         wscConsent,
         document: {
-            currentScript: { getAttribute: (n) => (n === 'data-walker' ? walker : null) },
+            currentScript: { getAttribute: (n) => ({ 'data-walker': walker, 'data-ga4': ga4 })[n] ?? null },
             createElement: () => ({}),
             head: { appendChild: (s) => added.push(s.src) },
         },
@@ -73,8 +73,8 @@ test('Zustimmung Analyse (Dienst ja): laedt walker.js einmal, Consent geht mit',
     a.send(state({ analytics: true }, { walkeros: true }));
     assert.deepEqual(plain(r.added), ['https://collect.example.com/walker.js']);
     assert.deepEqual(plain(r.win.elbLayer.map((c) => c[1])), [
-        { analytics: true, marketing: false },
-        { analytics: true, marketing: false },
+        { analytics: true, marketing: false, ga4: false },
+        { analytics: true, marketing: false, ga4: false },
     ]);
 });
 
@@ -83,7 +83,7 @@ test('Analyse, aber Dienst abgewaehlt: laedt nicht, Consent false/false', () => 
     const r = run({ wscConsent: a });
     a.send(state({ analytics: true }, { walkeros: false }));
     assert.deepEqual(plain(r.added), []);
-    assert.deepEqual(plain(r.win.elbLayer.map((c) => c[1])), [{ analytics: false, marketing: false }]);
+    assert.deepEqual(plain(r.win.elbLayer.map((c) => c[1])), [{ analytics: false, marketing: false, ga4: false }]);
 });
 
 test('Widerruf nach dem Laden: neuer Stand erreicht walkerOS, kein zweites Laden', () => {
@@ -92,7 +92,7 @@ test('Widerruf nach dem Laden: neuer Stand erreicht walkerOS, kein zweites Laden
     a.send(state({ marketing: true }));
     a.send(state({ marketing: false }));
     assert.equal(r.added.length, 1);
-    assert.deepEqual(plain(r.win.elbLayer.at(-1)[1]), { analytics: false, marketing: false });
+    assert.deepEqual(plain(r.win.elbLayer.at(-1)[1]), { analytics: false, marketing: false, ga4: false });
 });
 
 test('fehlt window.wscConsent: warnt, laedt nichts', () => {
@@ -113,4 +113,37 @@ test('fehlender Dienst im Banner: warnt genau einmal', () => {
     a.send(state({ analytics: true }));
     a.send(state({ analytics: true }));
     assert.equal(r.warnings.length, 1);
+});
+
+test('GA4: ID geht an die walker.js-Adresse, ga4 nur mit Analyse', () => {
+    const a = api();
+    const r = run({ wscConsent: a, ga4: 'G-WSCTEST01' });
+    a.send(state({ marketing: true }));
+    a.send(state({ analytics: true, marketing: true }));
+    a.send(state({ marketing: true }));
+    assert.deepEqual(plain(r.added), ['https://collect.example.com/walker.js?ga4=G-WSCTEST01']);
+    assert.deepEqual(plain(r.win.elbLayer.map((c) => c[1].ga4)), [false, true, false]);
+});
+
+test('GA4: Dienst googleanalytics4 oder walkeros abgewaehlt heisst ga4 false', () => {
+    const a = api();
+    const r = run({ wscConsent: a, ga4: 'G-WSCTEST01' });
+    a.send(state({ analytics: true }, { walkeros: true, googleanalytics4: false }));
+    a.send(state({ analytics: true, marketing: true }, { walkeros: false, googleanalytics4: true }));
+    a.send(state({ analytics: true }, { walkeros: true, googleanalytics4: true }));
+    assert.deepEqual(plain(r.win.elbLayer.map((c) => c[1].ga4)), [false, false, true]);
+});
+
+test('GA4: ohne oder mit ungueltiger ID bleibt die Adresse unveraendert und ga4 false', () => {
+    for (const ga4 of [null, '', 'G-abc', 'UA-12345-1', 'G-WSC&x=1']) {
+        const a = api();
+        const r = run({ wscConsent: a, ga4 });
+        a.send(state({ analytics: true }));
+        assert.deepEqual(plain(r.added), ['https://collect.example.com/walker.js'], String(ga4));
+        assert.equal(r.win.elbLayer[0][1].ga4, false, String(ga4));
+    }
+});
+
+test('GA4: haengt an vorhandene Parameter an', () => {
+    assert.equal(withGa4('/walker.js?v=1', 'G-WSCTEST01'), '/walker.js?v=1&ga4=G-WSCTEST01');
 });

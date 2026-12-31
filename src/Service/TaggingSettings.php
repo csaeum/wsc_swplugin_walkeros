@@ -137,4 +137,21 @@ class TaggingSettings
             return null;
         }
     }
+
+    /**
+     * GA4-Mess-ID des Verkaufskanals. null, wenn das Tagging aus ist, keine ID gesetzt ist oder die
+     * ID nicht gültig ist (dann wird GA4 nicht bedient).
+     */
+    public function ga4MeasurementId(?string $salesChannelId = null): ?string
+    {
+        if (!$this->isEnabled($salesChannelId)) {
+            return null;
+        }
+
+        try {
+            return Ga4MeasurementId::normalize($this->systemConfig->getString(self::CONFIG_PREFIX . 'ga4MeasurementId', $salesChannelId));
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+    }
 }
